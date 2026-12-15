@@ -1,6 +1,6 @@
 # Release readiness
 
-**Recommendation: retain the frozen build for private review until the public release gates are met.** The verified artifact is built from `a8860cb`. The documentation-only follow-up is tracked separately. See the [release freeze and archive manifest](release-freeze.md).
+**Release status: private preparation authorized.** On December 15, 2026, Mahith Sheshan confirmed ownership and redistribution rights, approved [MIT](../LICENSE), and approved optional manual conversion with independent original-currency totals retained. The owner-authorized archive is identified by its exact source commit in its accompanying file manifest. The [release freeze](release-freeze.md) preserves the earlier `a8860cb` evidence.
 
 ## Verified in Cloud
 
@@ -13,6 +13,7 @@
 
 1. Complete the [owner screen-reader checklist](screen-reader-checklist.md). Orca and speech tooling were unavailable in this Cloud runtime. Keyboard and Axe results do not establish WCAG conformance.
 2. The product owner independently verified that [pilot CI passed for `a8860cb`](https://github.com/EldersMahithSheshan/renewal-radar/actions/runs/49467984234). Repository protection and the trusted workflow on private `main` still require owner-approved review and integration.
-3. Confirm the no-cost hosting plan and [product license and rights](licensing-review.md), approve the manual-conversion scope for public release, and obtain explicit public release approval. Before announcing a release, verify actual hosted HTTPS, headers, offline reload and browser installation on the approved origin.
+3. Before any push or workflow-triggering GitHub action, verify that the effective GitHub Actions billing controls stop paid usage at a zero-overage limit for this private repository. A budget that only sends alerts is insufficient.
+4. Obtain explicit public release approval and confirm the no-cost hosting plan. Before announcing a release, verify hosted HTTPS, headers, offline reload and browser installation on the approved origin.
 
 The [deployment guide](deployment-guide.md) covers host options and the live smoke test. The [portfolio brief](portfolio.md) contains the product description and screenshots for owner review. See the [test report](test-report.md), [Muse traceability](requirements-traceability.md) and [security report](security-report.md) for evidence.

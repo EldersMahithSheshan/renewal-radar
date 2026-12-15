@@ -2,11 +2,11 @@
 
 ![React](docs/branding/react.svg) ![TypeScript](docs/branding/typescript.svg) ![Vite](docs/branding/vite.svg) ![Progressive Web App](docs/branding/pwa.svg) ![IndexedDB](docs/branding/indexeddb.svg)
 
-[![Pilot CI passed for a8860cb](docs/branding/ci.svg)](https://github.com/EldersMahithSheshan/renewal-radar/actions/runs/49467984234) ![106 automated tests](docs/branding/tests.svg) ![Local-first](docs/branding/privacy.svg) ![Offline support](docs/branding/offline.svg) ![Responsive](docs/branding/responsive.svg)
+[![Pilot CI passed for a8860cb](docs/branding/ci.svg)](https://github.com/EldersMahithSheshan/renewal-radar/actions/runs/49467984234) ![106 automated tests](docs/branding/tests.svg) ![Local-first](docs/branding/privacy.svg) ![Offline support](docs/branding/offline.svg) ![Responsive](docs/branding/responsive.svg) [![MIT license](docs/branding/license.svg)](LICENSE)
 
 RenewalRadar is a local-first subscription and free-trial tracker. It helps people who manage recurring charges across providers see the next payment, check estimated spending, and calculate when to cancel. Enter records manually and keep them in the current browser. Export a backup to move them to another browser.
 
-[Product tour](#product-tour) · [Features](#features) · [Architecture](#architecture) · [Engineering evidence](#engineering-evidence) · [Run locally](#run-locally) · [Privacy](#privacy) · [Project notes](#project-notes)
+[Product tour](#product-tour) · [Features](#features) · [Architecture](#architecture) · [Engineering evidence](#engineering-evidence) · [Run locally](#run-locally) · [Privacy](#privacy) · [Project notes](#project-notes) · [License](#license)
 
 ## Product tour
 
@@ -100,4 +100,8 @@ Records and preferences stay in IndexedDB for the current browser profile and si
 
 Mahith Sheshan is the product owner. Development and documentation were AI-assisted. The implementation uses calendar-date arithmetic for month-end billing, exact decimal conversion from user-supplied rates, and an offline cache for the app shell. Changes were reviewed on a private pilot branch against unit, browser, privacy and accessibility checks.
 
-Manual screen-reader review, license approval and verification on the approved hosting origin remain release gates. Possible future work includes broader assistive-technology coverage and opt-in encrypted backups. See the [portfolio brief](docs/portfolio.md) and the [licensing review](docs/licensing-review.md).
+Manual screen-reader review, trusted release validation and verification on the approved hosting origin remain release gates. Possible future work includes broader assistive-technology coverage and opt-in encrypted backups. See the [portfolio brief](docs/portfolio.md) and the [licensing review](docs/licensing-review.md).
+
+## License
+
+RenewalRadar’s first-party source, documentation and original project assets are licensed under MIT, copyright © 2026 Mahith Sheshan. Third-party material retains its upstream terms and notices. [MIT license](LICENSE) · [Third-party licensing review](docs/licensing-review.md)

@@ -23,16 +23,16 @@ This Cloud environment could not retrieve the provider pricing documentation. Ve
 
 Carry out these steps after the owner approves public deployment and has verified the account plan, quotas and billing terms. The production `pages.dev` hostname is public. Direct Upload publishes compiled files without granting Cloudflare access to the private GitHub repository.
 
-1. Verify the archive SHA-256 against the [frozen manifest](release-freeze.md#frozen-archive-evidence). On Windows PowerShell use `Get-FileHash .\RenewalRadar-a8860cb.zip -Algorithm SHA256`. On Linux use `sha256sum -c RenewalRadar-a8860cb.zip.sha256` with both files in the same directory.
+1. Verify the deployment ZIP against its accompanying file manifest and SHA-256 file. In PowerShell use `Get-FileHash -Algorithm SHA256 <archive-path>`. On Linux use `sha256sum -c <checksum-file>` in the download directory. The [original freeze evidence](release-freeze.md#frozen-archive-evidence) applies to the older pilot package.
 2. Choose **Workers & Pages** in the owner’s Cloudflare dashboard and create a Pages project using **Direct Upload**. Choose the free plan and the supplied `pages.dev` hostname. Confirm the terms and any billing or usage settings in the account before publishing.
-3. Upload the tested ZIP or its extracted folder. Keep `index.html` and `_headers` at the root of the upload, and keep `THIRD-PARTY-NOTICES.txt` alongside them. Use a Pages project for the static upload; do not provision an additional worker, function, custom domain or paid service.
+3. Upload the tested ZIP or its extracted folder. Keep `index.html` and `_headers` at the root of the upload, and keep `LICENSE` and `THIRD-PARTY-NOTICES.txt` alongside them. Use a Pages project for the static upload; do not provision an additional worker, function, custom domain or paid service.
 4. Before any announcement, run the HTTPS and offline smoke test below. In PowerShell use `curl.exe -I`; in Linux or macOS use `curl -I`. Check the root response and `/sw.js`. Test a fresh browser profile with synthetic records and confirm a reload works offline after the service worker controls the app.
 
 [Cloudflare Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) · [Response headers](https://developers.cloudflare.com/pages/configuration/headers/) · [Free-plan limits](https://developers.cloudflare.com/pages/platform/limits/)
 
 ## Deployment requirements and smoke test
 
-1. Obtain owner approval for public distribution and confirm the product license. Upload only the built static contents. Keep the private repo and review workflow separate.
+1. Obtain explicit owner approval for public distribution and retain the approved product license and upstream notices. Upload only the built static contents. Keep the private repo and review workflow separate.
 2. Prefer a dedicated HTTPS origin at its root. Serve `index.html`, the assets, manifest, icons and service worker from the same origin. Apply the included `_headers` rules or their exact equivalent. For a subpath, apply the worker cache rule to the actual path.
 3. Check the actual HTTPS response for `Content-Security-Policy` with `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, no-referrer, and the worker’s `Cache-Control: no-cache`. Verify that each manifest asset resolves with the expected content type. Serve the app without injected scripts, analytics, or third-party fonts.
 4. With synthetic data in a fresh browser profile, add a record, check the request log, export a backup, and reload offline after the worker controls the page. Check the install flow on target browsers. For later updates, verify that a new worker takes control after all tabs close and the app reopens.

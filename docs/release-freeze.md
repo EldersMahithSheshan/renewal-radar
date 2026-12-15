@@ -1,6 +1,6 @@
 # RenewalRadar release freeze
 
-The deployable source is `a8860cb6b6ae5d18e5e79379f094613d1dbe5f94`. Documentation and portfolio changes follow in a separate commit. They do not change the build inputs or the commit against which the pilot CI result was verified.
+This document records the original freeze from `a8860cb6b6ae5d18e5e79379f094613d1dbe5f94`, the source verified by pilot CI. The later licensing release changes first-party license metadata and documentation only. Use the accompanying licensed archive manifest for the exact source commit and checksum of the owner-authorized package.
 
 ## Muse acceptance reconciliation
 
@@ -13,13 +13,15 @@ The deployable source is `a8860cb6b6ae5d18e5e79379f094613d1dbe5f94`. Documentati
 | AC5 · Offline, egress and accessibility | The clean freeze run passed offline reload, browser request inspection, keyboard-only Journey A and Axe with zero reported violations. Manual screen-reader testing remains open. |
 | AC6 · Responsive and performance | The fresh build passed checks at 360, 768 and 1280 px. It measured 88,928 gzipped JavaScript bytes, 1.220 s throttled mobile LCP and 0.000 CLS. |
 
-`13e511b` added a locally saved currency filter and a dashboard add-form prefill. `a8860cb` replaced filtering with local conversion estimates and kept the original-currency view available. The owner explicitly requested conversion after reviewing the filter. That is approval for the pilot behavior. Public release and adoption of the AC4 exception for public scope still require owner sign-off.
+`13e511b` added a locally saved currency filter and a dashboard add-form prefill. `a8860cb` replaced filtering with local conversion estimates and kept the original-currency view available. The owner explicitly requested conversion after reviewing the filter. On December 15, 2026, Mahith Sheshan approved the AC4 exception and required that the original per-currency totals be retained. Public release remains unauthorized.
 
 ## Exchange rates and privacy
 
 The user supplies each source-to-target rate, for example the USD-to-LKR rate they intend to use. The app has no default, automatic rates, feed or API. It computes and displays estimates, preserves each recorded charge in its original currency, and retains all alerts. Rates are stored in the browser’s IndexedDB settings and are included in user-exported JSON backups. They can be edited or cleared in the dashboard. JSON backups contain private financial details and should be handled accordingly. The original-currency view keeps totals independent without a conversion rate. Neither commit changed the dependency manifests, CSP, manifest or worker infrastructure. The mixed-currency browser test and same-origin request audit passed. No paid APIs or additional runtime network dependencies were introduced.
 
 ## Frozen archive evidence
+
+The table records the original pre-license freeze. The licensed release has its own SHA-256 and file manifest.
 
 | Field | Value |
 | --- | --- |
@@ -35,6 +37,6 @@ The CI result for the frozen source was independently verified by the product ow
 ## Owner actions before public release
 
 1. Complete and record the [screen-reader checklist](screen-reader-checklist.md), and resolve any blocking findings.
-2. Confirm source and visual rights, approve the product license, and retain upstream notices. [Licensing review](licensing-review.md)
-3. Confirm that manual conversion and its AC4 exception are in the approved public scope. Review the PR and branch protections, and run trusted validation on private `main` after any separately approved merge.
+2. Retain the approved MIT license and third-party notices. [Licensing review](licensing-review.md)
+3. Verify effective zero-overage GitHub Actions controls before a push or PR. Review the PR and branch protections, and run trusted validation on private `main` after any separately approved merge.
 4. Confirm Cloudflare Pages Free availability, quota and billing terms in the owner account. Approve public deployment explicitly, then verify HTTPS headers, offline reload and PWA installation before any announcement. [Deployment guide](deployment-guide.md)
