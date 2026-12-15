@@ -171,11 +171,11 @@ test('quick-add prefills template metadata and retains user-entered amount and n
 });
 
 
-test('dashboard switches to Sri Lankan rupees without converting or hiding other-currency alerts', async ({ page }) => {
+test('dashboard converts billed amounts and totals to Sri Lankan rupees with locally saved rates', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 900 });
   await start(page);
-  const filter = page.getByLabel('Spending currency');
-  await expect(filter).toHaveValue('');
-  await expect(filter.getByRole('option', { name: 'LKR · Sri Lankan rupee' })).toHaveCount(1);
+  const currency = page.getByLabel('Spending currency');
+  await expect(currency).toHaveValue('');
   await importCsv(page, seed + '\nLocal Stream,Entertainment,1250.50,LKR,monthly,2026-01-09,2026-04-14,,active,2026-04-09');
   await page.getByRole('button', { name: 'Import valid rows' }).click();
   await expect(page.getByText('7 imported · 0 skipped.')).toBeVisible();
@@ -183,25 +183,37 @@ test('dashboard switches to Sri Lankan rupees without converting or hiding other
 
   const totals = page.getByRole('region', { name: 'Overview' });
   const payments = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Upcoming payments', exact: true }) });
+  const filmroom = payments.getByRole('button', { name: /Filmroom/ });
   await expect(totals).toContainText('USD');
-  await expect(totals).toContainText('LKR');
-  await filter.selectOption('LKR');
-  await expect(totals).toContainText('1,250.50');
-  await expect(totals).toContainText('15,006.00');
-  await expect(totals).not.toContainText('USD');
-  await expect(payments.getByText('Local Stream')).toBeVisible();
-  await expect(payments.getByText('Filmroom')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /Filmroom Cancel by/ })).toBeVisible();
+  await currency.selectOption('LKR');
+  await expect(filmroom).toContainText('Exchange rate needed');
+  await expect(totals).toContainText('excludes EUR, USD');
+  const usd = page.getByLabel('1 USD in LKR', { exact: true });
+  await usd.fill('0');
+  await page.getByRole('button', { name: 'Save rates' }).click();
+  await expect(usd).toHaveAttribute('aria-invalid', 'true');
+
+  await usd.fill('300');
+  await page.getByRole('button', { name: 'Save rates' }).click();
+  await expect(filmroom).toContainText('LKR 4,497.00');
+  await expect(filmroom).toContainText('USD 14.99');
+  await expect(totals).toContainText('excludes EUR');
+  await page.getByLabel('1 EUR in LKR', { exact: true }).fill('330');
+  await page.getByRole('button', { name: 'Save rates' }).click();
+  await expect(totals).toContainText('16,604.50');
+  await expect(totals).toContainText('199,254.00');
+  await expect(totals).not.toContainText('excludes');
 
   await page.reload();
-  await expect(filter).toHaveValue('LKR');
-  await page.getByRole('button', { name: 'Add subscription', exact: true }).click();
-  await expect(page.getByRole('dialog').getByLabel('Currency')).toHaveValue('LKR');
+  await expect(currency).toHaveValue('LKR');
+  await expect(usd).toHaveValue('300');
+  await expect(filmroom).toContainText('LKR 4,497.00');
+  await filmroom.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('USD 14.99');
   await page.keyboard.press('Escape');
-  await filter.selectOption('EUR');
-  await expect(totals).toContainText('EUR');
-  await expect(totals).not.toContainText('LKR');
-  await filter.selectOption('');
+  await currency.selectOption('');
   await expect(totals).toContainText('USD');
   await expect(totals).toContainText('LKR');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 });

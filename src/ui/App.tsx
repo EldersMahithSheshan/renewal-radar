@@ -4,7 +4,7 @@ import { formatDate, todayISO } from '../core/dates';
 import { defaultSettings, deleteItem, openDatabase, readDatabase, replaceDatabase, saveItems, saveSettings } from '../core/storage';
 import type { Settings } from '../core/storage';
 import { cancellationDate } from '../core/model';
-import type { Subscription } from '../core/model';
+import type { ExchangeRates, Subscription } from '../core/model';
 import { calendarText } from '../core/transfer';
 import { Dashboard } from './Dashboard';
 import { Editor } from './Editor';
@@ -140,6 +140,16 @@ export function App() {
   const details = (item: Subscription) => show({ kind: 'details', item });
   const items = data?.items ?? [];
   const dashboardCurrency = data?.settings.dashboardCurrency ?? '';
+  function saveExchangeRates(changes: ExchangeRates) {
+    return update(connection => saveSettings(connection, settings => {
+      const exchangeRates = { ...settings.exchangeRates };
+      for (const [pair, rate] of Object.entries(changes)) {
+        if (rate) exchangeRates[pair] = rate;
+        else delete exchangeRates[pair];
+      }
+      return { exchangeRates };
+    }), 'Exchange rates saved.');
+  }
   const hasReminders = items.some(item => cancellationDate(item, today));
   const currentItem = view && 'item' in view ? items.find(item => item.id === view.item?.id) ?? view.item : undefined;
 
@@ -178,7 +188,7 @@ export function App() {
         <button className="button secondary" onClick={() => { setOpenError(''); setAttempt(attempt + 1); }}>Retry storage</button>
       </section> : !data ? <div className="panel loading" role="status">Loading local subscriptions…</div> : <>
         {page === 'dashboard' && <Dashboard items={items} today={today} onboarding={!data.settings.dismissedOnboarding} onAdd={add}
-          currency={dashboardCurrency} onCurrencyChange={currency => void update(connection => saveSettings(connection, { dashboardCurrency: currency }), 'Dashboard currency updated.')}
+          currency={dashboardCurrency} rates={data.settings.exchangeRates ?? {}} busy={busy} onSaveRates={saveExchangeRates} onCurrencyChange={currency => void update(connection => saveSettings(connection, { dashboardCurrency: currency }), 'Dashboard currency updated.')}
           onDismiss={() => void dismissOnboarding()}
           onView={details} onData={() => go('data')} onAlerts={() => go('alerts')} />}
         {page === 'subscriptions' && <Subscriptions items={items} today={today} onView={details} onAdd={add} />}

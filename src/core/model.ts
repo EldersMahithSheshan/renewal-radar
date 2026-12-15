@@ -43,10 +43,13 @@ export function minorDigits(currency: string) {
   return new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
 }
 
-export function formatAmount(amount: number, currency: string) {
+export function formatAmount(amount: number | bigint, currency: string) {
   const digits = minorDigits(currency);
-  return new Intl.NumberFormat('en', { minimumFractionDigits: digits, maximumFractionDigits: digits })
-    .format(amount / 10 ** digits);
+  const format = new Intl.NumberFormat('en', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  if (typeof amount === 'number') return format.format(amount / 10 ** digits);
+  const scale = 10n ** BigInt(digits);
+  const fraction = String(amount % scale).padStart(digits, '0');
+  return format.formatToParts(amount / scale).map(part => part.type === 'fraction' ? fraction : part.value).join('');
 }
 
 export function money(amount: number, currency: string) {
@@ -160,24 +163,78 @@ function gcd(a: bigint, b: bigint): bigint {
   return b === 0n ? a : gcd(b, a % b);
 }
 
-export function currencyTotals(items: Subscription[]) {
-  const totals = new Map<string, [bigint, bigint]>();
+type Fraction = [bigint, bigint];
+export type ExchangeRates = Record<string, string>;
+
+function addAmounts([a, b]: Fraction, [c, d]: Fraction): Fraction {
+  const shared = gcd(b, d);
+  return [a * (d / shared) + c * (b / shared), b / shared * d];
+}
+
+function roundAmount([n, d]: Fraction) {
+  return (2n * n + d) / (2n * d);
+}
+
+function annualAmounts(items: Subscription[]) {
+  const totals = new Map<string, Fraction>();
   for (const item of items) {
     if (item.archived || item.status !== 'active') continue;
-    const [previous, divisor] = totals.get(item.currency) ?? [0n, 1n];
     const denominator = BigInt(item.cycle === 'custom' ? item.customDays : 1);
     const multiplier = { weekly: 52n, monthly: 12n, quarterly: 4n, annual: 1n, custom: 365n }[item.cycle];
-    const shared = gcd(divisor, denominator);
-    const nextDivisor = divisor / shared * denominator;
-    totals.set(item.currency, [
-      previous * (nextDivisor / divisor) + BigInt(item.amountMinor) * multiplier * (nextDivisor / denominator),
-      nextDivisor,
-    ]);
+    totals.set(item.currency, addAmounts(totals.get(item.currency) ?? [0n, 1n], [BigInt(item.amountMinor) * multiplier, denominator]));
   }
-  const rounded = (n: bigint, d: bigint) => Number((2n * n + d) / (2n * d));
-  return [...totals].sort(([a], [b]) => a.localeCompare(b)).map(([currency, [n, d]]) => ({
-    currency, annual: rounded(n, d), monthly: rounded(n, d * 12n),
+  return totals;
+}
+
+export function currencyTotals(items: Subscription[]) {
+  return [...annualAmounts(items)].sort(([a], [b]) => a.localeCompare(b)).map(([currency, [n, d]]) => ({
+    currency, annual: Number(roundAmount([n, d])), monthly: Number(roundAmount([n, d * 12n])),
   }));
+}
+
+export function parseExchangeRate(value: string): Fraction | null {
+  if (value !== value.trim() || !/^\d{1,8}(?:\.\d{1,8})?$/.test(value)) return null;
+  const [whole, fractional = ''] = value.split('.');
+  const numerator = BigInt(whole + fractional);
+  return numerator > 0n ? [numerator, 10n ** BigInt(fractional.length)] : null;
+}
+
+export function rateKey(from: string, to: string) {
+  return `${from}:${to}`;
+}
+
+function convert([n, d]: Fraction, from: string, to: string, rates: ExchangeRates): Fraction | null {
+  if (from === to || n === 0n) return [n, d];
+  const rate = parseExchangeRate(rates[rateKey(from, to)] ?? '');
+  if (!rate) return null;
+  return [
+    n * rate[0] * 10n ** BigInt(minorDigits(to)),
+    d * rate[1] * 10n ** BigInt(minorDigits(from)),
+  ];
+}
+
+export function convertedCharge(item: Subscription, currency: string, rates: ExchangeRates) {
+  const amount = convert([BigInt(item.amountMinor), 1n], item.currency, currency, rates);
+  return amount && roundAmount(amount);
+}
+
+export function convertedTotals(items: Subscription[], currency: string, rates: ExchangeRates) {
+  let total: Fraction = [0n, 1n];
+  let included = 0;
+  const missing: string[] = [];
+  for (const [from, annual] of annualAmounts(items)) {
+    const converted = convert(annual, from, currency, rates);
+    if (converted) {
+      total = addAmounts(total, converted);
+      included++;
+    } else missing.push(from);
+  }
+  return {
+    totals: included ? [{
+      currency, annual: roundAmount(total), monthly: roundAmount([total[0], total[1] * 12n]),
+    }] : [],
+    missing: missing.sort(),
+  };
 }
 
 export function upcomingCharges(items: Subscription[], today: string) {

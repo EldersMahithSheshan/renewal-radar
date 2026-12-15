@@ -129,6 +129,9 @@ test('axe checks dashboard, subscriptions, alerts, the add dialog and CSV review
   await audit('Mobile subscriptions');
   await page.getByRole('link', { name: 'Dashboard' }).click();
   await audit('Mobile dashboard');
+  await page.getByLabel('Spending currency').selectOption('LKR');
+  await expect(page.getByRole('form', { name: 'Exchange rates' })).toBeVisible();
+  await audit('Mobile exchange-rate form');
 });
 
 test('mobile-throttled LCP and CLS satisfy initial load budgets', async ({ page, context }) => {

@@ -1,4 +1,4 @@
-import { blankForm, cancellationDate, currencies, toForm, validateForm } from './model';
+import { blankForm, cancellationDate, currencies, parseExchangeRate, rateKey, toForm, validateForm } from './model';
 import type { FormData, Subscription } from './model';
 import { addDays } from './dates';
 import { maxRecords } from './storage';
@@ -158,6 +158,29 @@ function hasKeys(value: Record<string, unknown>, keys: readonly string[]) {
   return Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
 }
 
+function backupSettings(value: unknown): Settings | null {
+  if (!object(value) || typeof value.dismissedOnboarding !== 'boolean') return null;
+  if (Object.keys(value).some(key => !['dismissedOnboarding', 'dashboardCurrency', 'exchangeRates'].includes(key))) return null;
+  const settings: Settings = { dismissedOnboarding: value.dismissedOnboarding };
+  if (Object.hasOwn(value, 'dashboardCurrency')) {
+    const currency = value.dashboardCurrency;
+    if (typeof currency !== 'string' || (currency && !currencies.includes(currency))) return null;
+    settings.dashboardCurrency = currency;
+  }
+  if (Object.hasOwn(value, 'exchangeRates')) {
+    if (!object(value.exchangeRates)) return null;
+    const rates: Record<string, string> = {};
+    for (const [key, rate] of Object.entries(value.exchangeRates)) {
+      const [from, to] = key.split(':');
+      if (key !== rateKey(from, to) || from === to || !currencies.includes(from) || !currencies.includes(to)
+        || typeof rate !== 'string' || !parseExchangeRate(rate)) return null;
+      rates[key] = rate;
+    }
+    settings.exchangeRates = rates;
+  }
+  return settings;
+}
+
 const recordKeys = [...columns.filter(column => column !== 'amount'), 'amountMinor'];
 const numericKeys = ['amountMinor', 'customDays', 'bufferDays'];
 const booleanKeys = ['archived', 'reminder'];
@@ -170,15 +193,11 @@ export function parseBackup(text: string): { items: Subscription[]; settings: Se
     throw new Error('This file is not valid JSON.');
   }
   if (!object(data) || !hasKeys(data, ['format', 'version', 'settings', 'items'])
-      || data.format !== 'renewal-radar' || data.version !== 1 || !Array.isArray(data.items)
-      || !object(data.settings)
-      || typeof data.settings.dismissedOnboarding !== 'boolean'
-      || !(hasKeys(data.settings, ['dismissedOnboarding']) ||
-        (hasKeys(data.settings, ['dismissedOnboarding', 'dashboardCurrency'])
-          && typeof data.settings.dashboardCurrency === 'string'
-          && (data.settings.dashboardCurrency === '' || currencies.includes(data.settings.dashboardCurrency))))) {
+      || data.format !== 'renewal-radar' || data.version !== 1 || !Array.isArray(data.items)) {
     throw new Error('Use a supported RenewalRadar JSON backup.');
   }
+  const settings = backupSettings(data.settings);
+  if (!settings) throw new Error('The backup contains unsupported settings.');
   if (data.items.length > maxRecords) throw new Error(`The backup exceeds ${maxRecords} records.`);
   const ids = new Set<string>();
   const items = data.items.map((value: unknown, index) => {
@@ -196,8 +215,6 @@ export function parseBackup(text: string): { items: Subscription[]; settings: Se
     ids.add(item.id);
     return item;
   });
-  const settings: Settings = { dismissedOnboarding: data.settings.dismissedOnboarding };
-  if (typeof data.settings.dashboardCurrency === 'string') settings.dashboardCurrency = data.settings.dashboardCurrency;
   return { items, settings };
 }
 

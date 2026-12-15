@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { alertsFor, currencyTotals, duplicateCategories, isUnused, safeCancelUrl, toForm, upcomingCharges, validateForm } from '../../src/core/model';
+import { alertsFor, convertedCharge, convertedTotals, currencyTotals, formatAmount, duplicateCategories, isUnused, safeCancelUrl, toForm, upcomingCharges, validateForm } from '../../src/core/model';
 import { referenceDate, subscription } from './fixtures';
 
 test('totals match hand-calculated amounts separately for USD, EUR, and JPY', () => {
@@ -75,4 +75,21 @@ test('rejects a cancellation URL with a synthetic user and password', () => {
   url.username = 'synthetic';
   url.password = 'synthetic';
   expect(safeCancelUrl(url.href)).toBeNull();
+});
+
+
+test('converts both different minor-unit scales and aggregate costs with exact decimal rates', () => {
+  const usd = subscription({ amount: '0.01' });
+  const jpy = subscription({ currency: 'JPY', amount: '100' });
+  const rates = { 'USD:LKR': '300.125', 'JPY:LKR': '2.335' };
+  expect(convertedCharge(jpy, 'LKR', rates)).toBe(23350n);
+  expect(convertedCharge(usd, 'LKR', rates)).toBe(300n);
+  expect(convertedTotals([usd, jpy], 'LKR', rates)).toEqual({
+    totals: [{ currency: 'LKR', monthly: 23650n, annual: 283802n }], missing: [],
+  });
+  expect(convertedTotals([usd, jpy], 'LKR', { 'JPY:LKR': '2.335' })).toEqual({
+    totals: [{ currency: 'LKR', monthly: 23350n, annual: 280200n }], missing: ['USD'],
+  });
+  expect(convertedCharge(usd, 'LKR', {})).toBeNull();
+  expect(formatAmount(987654321234567893n, 'LKR')).toBe('9,876,543,212,345,678.93');
 });

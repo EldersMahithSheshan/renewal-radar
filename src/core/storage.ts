@@ -1,4 +1,4 @@
-import type { Subscription } from './model';
+import type { ExchangeRates, Subscription } from './model';
 
 export const maxRecords = 2000;
 export const dbName = 'renewal-radar';
@@ -6,6 +6,7 @@ export const dbName = 'renewal-radar';
 export interface Settings {
   dismissedOnboarding: boolean;
   dashboardCurrency?: string;
+  exchangeRates?: ExchangeRates;
 }
 
 export const defaultSettings: Settings = { dismissedOnboarding: false };
@@ -93,11 +94,15 @@ export function deleteItem(db: IDBDatabase, id: string) {
   return complete(tx);
 }
 
-export function saveSettings(db: IDBDatabase, changes: Partial<Settings>) {
+export function saveSettings(db: IDBDatabase, changes: Partial<Settings> | ((current: Settings) => Partial<Settings>)) {
   const tx = db.transaction('settings', 'readwrite');
   const store = tx.objectStore('settings');
   const current = store.get('preferences');
-  current.onsuccess = () => store.put({ ...defaultSettings, ...current.result, ...changes }, 'preferences');
+  current.onsuccess = () => {
+    const settings: Settings = current.result ?? defaultSettings;
+    const patch = typeof changes === 'function' ? changes(settings) : changes;
+    store.put({ ...settings, ...patch }, 'preferences');
+  };
   return complete(tx);
 }
 

@@ -51,6 +51,8 @@ test('strict JSON schema rejects wrong versions, mixed types, duplicate IDs and 
     { ...source, items: [{ ...item, amountMinor: '1200' }] }, { ...source, items: [{ ...item, extra: true }] },
     { ...source, items: [{ ...item, cancelUrl: 'javascript:alert(1)' }] }, { ...source, settings: { dismissedOnboarding: 0 } },
     { ...source, settings: { ...defaultSettings, dashboardCurrency: 'ABC' } },
+    { ...source, settings: { ...defaultSettings, exchangeRates: { 'USD:LKR': '0' } } },
+    { ...source, settings: { ...defaultSettings, exchangeRates: { 'USD:ZZZ': '300' } } },
   ]) expect(() => parseBackup(JSON.stringify(bad))).toThrow();
 });
 
@@ -62,11 +64,11 @@ test('IndexedDB integration: write, edit, reopen, export, wipe, restore, and del
   await saveItems(db, [items[0]]);
   await saveSettings(db, { dismissedOnboarding: true });
   expect(parseBackup(backupText(items, { dismissedOnboarding: true })).settings).toEqual({ dismissedOnboarding: true });
-  await saveSettings(db, { dashboardCurrency: 'LKR' });
+  await saveSettings(db, { dashboardCurrency: 'LKR', exchangeRates: { 'USD:LKR': '300.25' } });
   db.close();
   db = await openDatabase(name);
   const before = await readDatabase(db);
-  expect(before.settings).toEqual({ dismissedOnboarding: true, dashboardCurrency: 'LKR' });
+  expect(before.settings).toEqual({ dismissedOnboarding: true, dashboardCurrency: 'LKR', exchangeRates: { 'USD:LKR': '300.25' } });
   const backup = backupText(before.items, before.settings);
   await replaceDatabase(db, [], defaultSettings);
   expect(await readDatabase(db)).toEqual({ items: [], settings: defaultSettings });

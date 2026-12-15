@@ -5,7 +5,7 @@ The pilot helps a person manually review subscriptions and trials, forecast the 
 | Requirement | Expected behavior |
 | --- | --- |
 | FR1 Records | Add, edit, archive, unarchive and delete subscriptions and trials. Maintain billing, deadline, usage and status fields. |
-| FR2 Calculations | Compute recurrence and cancel-by dates on the device. Estimate monthly and annual costs per currency. |
+| FR2 Calculations | Compute recurrence and cancel-by dates on the device. Estimate monthly and annual costs per currency, with optional dashboard conversion using manually supplied rates. |
 | FR3 Overview | Show charges in the next 30 calendar days, urgent deadlines, subscriptions unused for over 60 days and repeated active categories. |
 | FR4 Transfer | Map CSV columns, preview row errors and import valid rows. Export all subscription records in CSV and create a restorable JSON backup including settings. |
 | FR5 Reminders | Show deadlines due within 7 days and overdue dates. Export all-day calendar events with one-day alarms. |
