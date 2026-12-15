@@ -10,7 +10,7 @@ This document records the original freeze from `a8860cb6b6ae5d18e5e79379f094613d
 | AC2 · CSV and backup | Preserved. The 20-row fixture imported 15 rows and rejected five with exact line numbers. JSON export restored records after reset. Currency and rate preferences are stored in JSON backups, and earlier backups remain readable. |
 | AC3 · Calendar | Preserved. ICS escaping, all-day dates and one-day alarms passed unit validation. Prior frozen-build Khal interoperability evidence recorded seven imported events and alarms. |
 | AC4 · Currency totals | Independent per-currency totals still match the original fixture in **Original currencies**. **Spending currency** is an explicit, estimate-only exception to Muse’s original ban on conversion and cross-currency sums. Missing rates exclude affected amounts from the estimate and leave original payments visible. |
-| AC5 · Offline, egress and accessibility | The clean freeze run passed offline reload, browser request inspection, keyboard-only Journey A and Axe with zero reported violations. Manual screen-reader testing remains open. |
+| AC5 · Offline, egress and accessibility | The clean freeze run passed offline reload, browser request inspection, keyboard-only Journey A and Axe with zero reported violations. Manual testing was pending at the freeze. See the later [owner-reported results](accessibility-validation.md). |
 | AC6 · Responsive and performance | The fresh build passed checks at 360, 768 and 1280 px. It measured 88,928 gzipped JavaScript bytes, 1.220 s throttled mobile LCP and 0.000 CLS. |
 
 `13e511b` added a locally saved currency filter and a dashboard add-form prefill. `a8860cb` replaced filtering with local conversion estimates and kept the original-currency view available. The owner explicitly requested conversion after reviewing the filter. On December 15, 2026, Mahith Sheshan approved the AC4 exception and required that the original per-currency totals be retained. At the original freeze, public release was pending. See [release readiness](release-readiness.md) for the current publication status.
@@ -34,7 +34,7 @@ The table records the original pre-license freeze. The licensed release has its 
 
 The CI result for the frozen source was independently verified by the product owner. The Cloud GitHub API returned HTTP 403 when queried, so the handoff records that explicit confirmation and links to its run. The trusted release workflow is still separate. [Pilot CI run](https://github.com/EldersMahithSheshan/renewal-radar/actions/runs/49467984234)
 
-## Owner actions before public release
+## Owner actions listed at the freeze
 
 1. Complete and record the [screen-reader checklist](screen-reader-checklist.md), and resolve any blocking findings.
 2. Retain the approved MIT license and third-party notices. [Licensing review](licensing-review.md)

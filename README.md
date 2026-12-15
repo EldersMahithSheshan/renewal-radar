@@ -64,9 +64,9 @@ flowchart LR
 | --- | --- |
 | Automated tests | 93 unit and integration tests, including 69 date cases, and 13 Chromium browser scenarios passed. |
 | Build and performance | 88,928 gzip bytes of initial JS. The clean rebuild of the `a8860cb` pilot measured 1.220 s LCP and 0.000 CLS at 360 px with CPU and network throttling. |
-| Accessibility and responsive layout | Zero Axe violations across nine tested states. Keyboard-only first-run trial and ICS export passed. Layout checks passed at 360, 768 and 1280 px. Manual screen-reader review remains open. |
+| Accessibility and responsive layout | Zero Axe violations across nine tested states. Keyboard-only first-run trial and ICS export passed. Layout checks passed at 360, 768 and 1280 px. The product owner reported 7/7 manual accessibility scenarios passed. [Manual validation record](docs/accessibility-validation.md) |
 | Privacy and security | Offline reload and strict policy checks passed. Browser traffic checks observed same-origin static asset requests and zero user-data egress. Dependency audit and secret scanning reported zero findings. |
-| GitHub Actions | The product owner confirmed that standard validation passed on public `main` at `5d59ff0`. Trusted release validation remains open. [Main validation workflow](https://github.com/EldersMahithSheshan/renewal-radar/actions/workflows/validate.yml?query=branch%3Amain) |
+| GitHub Actions | The product owner confirmed that standard validation passed on public `main` at `5d59ff0`. The separate trusted release workflow remains unverified. [Main validation workflow](https://github.com/EldersMahithSheshan/renewal-radar/actions/workflows/validate.yml?query=branch%3Amain) |
 
 See [test evidence](docs/test-report.md), [Muse traceability](docs/requirements-traceability.md) and [release gates](docs/release-readiness.md).
 
@@ -100,7 +100,7 @@ Records and preferences stay in IndexedDB for the current browser profile and si
 
 Mahith Sheshan is the product owner. Development and documentation were AI-assisted. The implementation uses calendar-date arithmetic for month-end billing, exact decimal conversion from user-supplied rates, and an offline cache for the app shell. Changes were reviewed on a private pilot branch against unit, browser, privacy and accessibility checks.
 
-Cloudflare deployment and LinkedIn publication are deferred. Manual screen-reader review, trusted release validation, and verification on any approved hosting origin remain open. Possible future work includes broader assistive-technology coverage and opt-in encrypted backups. See the [portfolio brief](docs/portfolio.md) and the [licensing review](docs/licensing-review.md).
+The open-source portfolio development phase is complete. Cloudflare deployment and LinkedIn publication are deferred. The separate trusted release workflow remains unverified. Possible future work includes broader assistive-technology coverage and opt-in encrypted backups. See the [portfolio brief](docs/portfolio.md) and the [licensing review](docs/licensing-review.md).
 
 ## License
 

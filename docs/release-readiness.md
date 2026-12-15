@@ -11,11 +11,14 @@ On December 15, 2026, Mahith Sheshan confirmed ownership and redistribution righ
 - Gzipped JavaScript was 88,928 bytes. The 360 px throttled runs recorded 1.236 s LCP and 0.000 CLS on the currency-conversion build. Chromium reported zero PWA installability errors on Cloud loopback in a fresh normal profile. Screenshots and responsive checks cover 360, 768 and 1280 px.
 - Dependency audits and the project-file secret scan reported zero findings. The browser trace contained same-origin app-file requests only and no user data.
 
-## Open release gates
+## Portfolio development closure
 
-1. Complete the [owner screen-reader checklist](screen-reader-checklist.md). Orca and speech tooling were unavailable in this Cloud runtime. Keyboard and Axe results do not establish WCAG conformance.
-2. Trusted release validation remains outstanding. Its current jobs require a private repository, so they are skipped on public `main`. A successful standard validation run does not close this gate.
-3. Cloudflare deployment is deferred. Any later deployment requires separate approval and verification of the no-cost plan, HTTPS, headers, offline reload and browser installation on the hosted origin.
-4. LinkedIn publication is deferred.
+The open-source portfolio development phase is complete. Product owner Mahith Sheshan reported **7/7 manual accessibility scenarios passed**, with zero failures and zero blocked scenarios reported. The record captures the scope and unspecified environment details. Formal WCAG conformance assessment falls outside this scope. [Manual accessibility validation](accessibility-validation.md)
+
+## Unverified and deferred items
+
+- **Trusted release workflow** remains unverified. Its jobs require a private repository and are skipped on public `main`. The standard CI result is recorded separately.
+- **Cloudflare deployment** is deferred. Any later deployment requires separate approval and verification of the no-cost plan, HTTPS, headers, offline reload and browser installation on the hosted origin.
+- **LinkedIn publication** is deferred.
 
 The [deployment guide](deployment-guide.md) covers host options and the live smoke test. The [portfolio brief](portfolio.md) contains the product description and screenshots for owner review. See the [test report](test-report.md), [Muse traceability](requirements-traceability.md) and [security report](security-report.md) for evidence.

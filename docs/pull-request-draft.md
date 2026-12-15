@@ -1,4 +1,6 @@
-# Draft PR — Apply approved MIT license and record the release gates
+# Historical PR draft — Apply approved MIT license and record the release gates
+
+See [release readiness](release-readiness.md) for current status.
 
 **Base branch** `main`
 
@@ -19,6 +21,6 @@
 
 ## Outstanding gates
 
-- A manual screen-reader smoke test remains open. [Owner checklist](screen-reader-checklist.md)
+- A manual screen-reader smoke test was open when this draft was prepared. [Later owner-reported results](accessibility-validation.md)
 - Trusted validation on private `main` and any merge require separate approval.
 - Public release and deployment require separate owner authorization.

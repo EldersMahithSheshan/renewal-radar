@@ -13,11 +13,11 @@ Validated locally with Node.js 24, Chromium 156 and synthetic records. The produ
 | Performance | Initial JS was 88,928 gzip bytes against a 250,000-byte budget. With a 360 px viewport, 4× CPU slowdown, 1.6 Mbps download and 150 ms latency, LCP was 1.220 s in the clean freeze browser run, with 0.000 CLS. |
 | PWA eligibility | A fresh non-incognito Chromium profile on Cloud loopback had a controlling service worker, a secure context, and zero reported installability errors. Hosted HTTPS and interactive installation on target devices remain unverified. |
 | Static checks | Type checking, lint, vulnerability audit, license verification and Secretlint passed. |
-| GitHub Actions | The product owner confirmed that standard CI passed on `main` at `5d59ff0`. Trusted release validation remains outstanding. [Main validation workflow](https://github.com/EldersMahithSheshan/renewal-radar/actions/workflows/validate.yml?query=branch%3Amain) · [Earlier pilot run](https://github.com/EldersMahithSheshan/renewal-radar/actions/runs/49467984234) |
+| GitHub Actions | The product owner confirmed that standard CI passed on `main` at `5d59ff0`. The separate trusted release workflow remains unverified. [Main validation workflow](https://github.com/EldersMahithSheshan/renewal-radar/actions/workflows/validate.yml?query=branch%3Amain) · [Earlier pilot run](https://github.com/EldersMahithSheshan/renewal-radar/actions/runs/49467984234) |
 
-## Manual screen-reader attempt
+## Owner-reported manual accessibility validation
 
-I checked for Orca, Speech Dispatcher and eSpeak NG in the Cloud runtime. None was installed, and the runtime had no authorized system-package installer. The manual screen-reader smoke test is unresolved. For the release check, use a supported browser and an actual screen reader to traverse the skip link and nav, add a trial, hear its validation and save announcements, then read the alert details and the CSV mapping dialog.
+Mahith Sheshan reported **7/7 scenarios passed**, with zero failures and zero blocked scenarios reported. The earlier Cloud run lacked a screen reader. The owner’s manual results are recorded separately from the Cloud automation above. The report did not specify the OS, browser, screen reader, build, origin, or test date. [Scenario results and scope](accessibility-validation.md)
 
 ## Reproduce the checks
 
