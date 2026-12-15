@@ -35,4 +35,4 @@ npm run verify:bundle
 
 The bundle check reads an existing production build. Browser and secret scanning setup is documented in the [test report](docs/test-report.md).
 
-[User guide](docs/user-guide.md) · [Architecture](docs/architecture.md) · [Security](SECURITY.md) · [Release readiness](docs/release-readiness.md)
+[User guide](docs/user-guide.md) · [Architecture](docs/architecture.md) · [Security](SECURITY.md) · [Release readiness](docs/release-readiness.md) · [Deployment guide](docs/deployment-guide.md) · [Portfolio brief](docs/portfolio.md)

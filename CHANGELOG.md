@@ -1,5 +1,11 @@
 # Changelog
 
+## Private pilot refinement
+
+- Clarify estimates by currency and surface urgent alerts and trial dates on the dashboard.
+- Improve mobile spacing, focus restoration and storage recovery.
+- Add deployment and portfolio material for owner review and repeat the release checks.
+
 ## 0.1.0 private pilot
 
 - Track recurring subscriptions, trials, cancellations and archives on-device.

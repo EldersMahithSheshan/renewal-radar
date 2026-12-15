@@ -1,19 +1,18 @@
 # Release readiness
 
-Review the private pilot branch. Keep release gated while independent manual screen-reader and trusted GitHub validation remain open.
+**Recommendation: approve the polish for private review and keep public deployment gated.** The static build is prepared for an owner-approved zero-cost deployment. This validation run created no hosted service or paid resource.
 
-## Verified locally
+## Verified in Cloud
 
-- Production build, offline reload, IndexedDB editing and deletion, backup restoration and calendar import.
-- 92 unit and integration cases and 11 browser scenarios.
-- Zero observed Axe violations, keyboard-only trial creation and export, and responsive checks at all three required widths.
-- Zero high or critical findings from the dependency audit and project-file secret scan.
+- Production build and PWA offline reload, IndexedDB edits, CSV partial import, byte-identical JSON restore and seven calendar alarms imported with Khal.
+- 92 unit and integration tests, including 69 date cases, and 12 Chromium scenarios passed. Accessibility automation found zero Axe violations across eight states. Keyboard focus and the mobile accessibility tree were checked separately.
+- Gzipped JavaScript was 87,415 bytes. The 360 px throttled runs recorded 1.200 s and 1.456 s LCP, with 0.000 CLS in both. Chromium reported zero PWA installability errors on Cloud loopback in a fresh normal profile. Screenshots and responsive checks cover 360, 768 and 1280 px.
+- Dependency audits and the project-file secret scan reported zero findings. The browser trace contained same-origin app-file requests only and no user data.
 
-## Outstanding release checks
+## Open release gates
 
-- Run a manual screen-reader smoke test through the first-run trial workflow, alert navigation and file instructions.
-- Confirm branch protections and required reviewer settings. Run trusted validation after review and integration into private `main`.
-- Before any hosted pilot, verify access control, headers and PWA installation on the intended private HTTPS origin.
-- Obtain owner approval for public distribution and confirm a product license.
+1. Complete a manual screen-reader smoke test. Orca and speech tooling were unavailable in this Cloud runtime. Keyboard and Axe results do not establish WCAG conformance.
+2. Verify remote GitHub Actions results and repository protections. Run the trusted validation workflow on private `main` after owner-approved review and integration.
+3. Confirm the no-cost hosting plan and product license, and obtain explicit public release approval. Before announcing a release, verify actual hosted HTTPS, headers, offline reload and browser installation on the approved origin.
 
-The optional encrypted backup feature is outside this pilot.
+The [deployment guide](deployment-guide.md) covers host options and the live smoke test. The [portfolio brief](portfolio.md) contains the product description and screenshots for owner review. See the [test report](test-report.md), [Muse traceability](requirements-traceability.md) and [security report](security-report.md) for evidence.
