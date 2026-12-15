@@ -12,7 +12,7 @@
 | AC1 | Passed. 69 date cases include month-end, leap years, custom cycles and deadline boundaries. |
 | AC2 | Passed. 15 valid rows imported, five errors reported with line numbers. Export, reset and restore matched byte for byte. |
 | AC3 | Passed. Calendar unit tests and Khal import verified seven all-day events with alarms. |
-| AC4 | Passed. Hand-calculated USD, EUR and JPY fixture totals matched in **Original currencies**. The optional estimate is an owner-approved exception to Muse’s original no-conversion rule. The approval covers conversion behavior. Public release remains unauthorized. |
+| AC4 | Passed. Hand-calculated USD, EUR and JPY fixture totals matched in **Original currencies**. The optional estimate is an owner-approved exception to Muse’s original no-conversion rule. The approval covers conversion behavior. See [release readiness](release-readiness.md) for publication status and open release gates. |
 | AC5 | Offline, network egress, Axe and keyboard checks passed. The manual screen-reader check remains unresolved under the shared accessibility requirements. The available runtime had no screen reader. |
 | AC6 | Passed in the tested Chromium configuration. Responsive, bundle size and mobile LCP budgets were met. |
 

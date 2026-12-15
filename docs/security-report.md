@@ -10,6 +10,6 @@
 | Browser privacy and CSP | The browser run observed only GETs for the allowed same-origin app paths, with empty request bodies and no query strings or WebSocket connections. Chromium blocked an inline script probe and displayed markup-like input as text. A mock cancellation site verified explicit navigation with no opener or referrer. |
 | Offline worker | Offline reload, local writes and calendar download passed from a production build. |
 
-Axe-core (MPL-2.0) and Secretlint are separately installed QA tools. Khal is a separately installed calendar client used for interoperability testing. These tools are outside the application lockfile and production build. The product license is an owner decision before public distribution.
+Axe-core (MPL-2.0) and Secretlint are separately installed QA tools. Khal is a separately installed calendar client used for interoperability testing. These tools are outside the application lockfile and production build. The first-party product license is [MIT](../LICENSE).
 
 No critical or high findings arose from the checks above. An independent release review and validation against the deployment origin remain pending.

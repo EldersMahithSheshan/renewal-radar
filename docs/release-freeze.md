@@ -13,7 +13,7 @@ This document records the original freeze from `a8860cb6b6ae5d18e5e79379f094613d
 | AC5 · Offline, egress and accessibility | The clean freeze run passed offline reload, browser request inspection, keyboard-only Journey A and Axe with zero reported violations. Manual screen-reader testing remains open. |
 | AC6 · Responsive and performance | The fresh build passed checks at 360, 768 and 1280 px. It measured 88,928 gzipped JavaScript bytes, 1.220 s throttled mobile LCP and 0.000 CLS. |
 
-`13e511b` added a locally saved currency filter and a dashboard add-form prefill. `a8860cb` replaced filtering with local conversion estimates and kept the original-currency view available. The owner explicitly requested conversion after reviewing the filter. On December 15, 2026, Mahith Sheshan approved the AC4 exception and required that the original per-currency totals be retained. Public release remains unauthorized.
+`13e511b` added a locally saved currency filter and a dashboard add-form prefill. `a8860cb` replaced filtering with local conversion estimates and kept the original-currency view available. The owner explicitly requested conversion after reviewing the filter. On December 15, 2026, Mahith Sheshan approved the AC4 exception and required that the original per-currency totals be retained. At the original freeze, public release was pending. See [release readiness](release-readiness.md) for the current publication status.
 
 ## Exchange rates and privacy
 

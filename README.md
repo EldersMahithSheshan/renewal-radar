@@ -2,9 +2,9 @@
 
 ![React](docs/branding/react.svg) ![TypeScript](docs/branding/typescript.svg) ![Vite](docs/branding/vite.svg) ![Progressive Web App](docs/branding/pwa.svg) ![IndexedDB](docs/branding/indexeddb.svg)
 
-[![Pilot CI passed for a8860cb](docs/branding/ci.svg)](https://github.com/EldersMahithSheshan/renewal-radar/actions/runs/49467984234) ![106 automated tests](docs/branding/tests.svg) ![Local-first](docs/branding/privacy.svg) ![Offline support](docs/branding/offline.svg) ![Responsive](docs/branding/responsive.svg) [![MIT license](docs/branding/license.svg)](LICENSE)
+[![Main CI passed at 5d59ff0](docs/branding/ci.svg)](https://github.com/EldersMahithSheshan/renewal-radar/actions/workflows/validate.yml?query=branch%3Amain) ![106 automated tests](docs/branding/tests.svg) ![Local-first](docs/branding/privacy.svg) ![Offline support](docs/branding/offline.svg) ![Responsive](docs/branding/responsive.svg) [![MIT license](docs/branding/license.svg)](LICENSE)
 
-RenewalRadar is a local-first subscription and free-trial tracker. It helps people who manage recurring charges across providers see the next payment, check estimated spending, and calculate when to cancel. Enter records manually and keep them in the current browser. Export a backup to move them to another browser.
+RenewalRadar is a local-first subscription and free-trial tracker. It helps people who manage recurring charges across providers see the next payment, check estimated spending, and calculate when to cancel. Enter records manually and keep them in the current browser. Export a backup to move them to another browser. The source is public on [GitHub](https://github.com/EldersMahithSheshan/renewal-radar).
 
 [Product tour](#product-tour) · [Features](#features) · [Architecture](#architecture) · [Engineering evidence](#engineering-evidence) · [Run locally](#run-locally) · [Privacy](#privacy) · [Project notes](#project-notes) · [License](#license)
 
@@ -60,22 +60,22 @@ flowchart LR
 
 ## Engineering evidence
 
-| Check | Reviewed build at `a8860cb` |
+| Check | Release evidence |
 | --- | --- |
 | Automated tests | 93 unit and integration tests, including 69 date cases, and 13 Chromium browser scenarios passed. |
-| Build and performance | 88,928 gzip bytes of initial JS. The clean freeze rebuild measured 1.220 s LCP and 0.000 CLS at 360 px with CPU and network throttling. |
+| Build and performance | 88,928 gzip bytes of initial JS. The clean rebuild of the `a8860cb` pilot measured 1.220 s LCP and 0.000 CLS at 360 px with CPU and network throttling. |
 | Accessibility and responsive layout | Zero Axe violations across nine tested states. Keyboard-only first-run trial and ICS export passed. Layout checks passed at 360, 768 and 1280 px. Manual screen-reader review remains open. |
 | Privacy and security | Offline reload and strict policy checks passed. Browser traffic checks observed same-origin static asset requests and zero user-data egress. Dependency audit and secret scanning reported zero findings. |
-| GitHub Actions | Private pilot CI passed for `a8860cb`, as independently verified by the product owner. The trusted release workflow remains a separate gate. [Pilot CI run](https://github.com/EldersMahithSheshan/renewal-radar/actions/runs/49467984234) |
+| GitHub Actions | The product owner confirmed that standard validation passed on public `main` at `5d59ff0`. Trusted release validation remains open. [Main validation workflow](https://github.com/EldersMahithSheshan/renewal-radar/actions/workflows/validate.yml?query=branch%3Amain) |
 
 See [test evidence](docs/test-report.md), [Muse traceability](docs/requirements-traceability.md) and [release gates](docs/release-readiness.md).
 
 ## Run locally
 
-Use Node.js 24, npm and authorized access to the private repository.
+Use Node.js 24 and npm. Clone the public `main` branch.
 
 ```sh
-git clone --branch codex/renewal-radar-pilot https://github.com/EldersMahithSheshan/renewal-radar.git
+git clone --branch main https://github.com/EldersMahithSheshan/renewal-radar.git
 cd renewal-radar
 npm ci --ignore-scripts
 npm run dev
@@ -100,7 +100,7 @@ Records and preferences stay in IndexedDB for the current browser profile and si
 
 Mahith Sheshan is the product owner. Development and documentation were AI-assisted. The implementation uses calendar-date arithmetic for month-end billing, exact decimal conversion from user-supplied rates, and an offline cache for the app shell. Changes were reviewed on a private pilot branch against unit, browser, privacy and accessibility checks.
 
-Manual screen-reader review, trusted release validation and verification on the approved hosting origin remain release gates. Possible future work includes broader assistive-technology coverage and opt-in encrypted backups. See the [portfolio brief](docs/portfolio.md) and the [licensing review](docs/licensing-review.md).
+Cloudflare deployment and LinkedIn publication are deferred. Manual screen-reader review, trusted release validation, and verification on any approved hosting origin remain open. Possible future work includes broader assistive-technology coverage and opt-in encrypted backups. See the [portfolio brief](docs/portfolio.md) and the [licensing review](docs/licensing-review.md).
 
 ## License
 

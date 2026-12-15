@@ -1,8 +1,10 @@
 # Release readiness
 
-**Release status: private preparation authorized.** On December 15, 2026, Mahith Sheshan confirmed ownership and redistribution rights, approved [MIT](../LICENSE), and approved optional manual conversion with independent original-currency totals retained. The owner-authorized archive is identified by its exact source commit in its accompanying file manifest. The [release freeze](release-freeze.md) preserves the earlier `a8860cb` evidence.
+**Publication status: the source repository is public on GitHub.** The product owner confirmed publication and successful standard CI on `main` at [`5d59ff0`](https://github.com/EldersMahithSheshan/renewal-radar/commit/5d59ff0a33b4d5470508e89665d973438afbc8f7). [Main validation workflow](https://github.com/EldersMahithSheshan/renewal-radar/actions/workflows/validate.yml?query=branch%3Amain)
 
-## Verified in Cloud
+On December 15, 2026, Mahith Sheshan confirmed ownership and redistribution rights, approved [MIT](../LICENSE), and approved optional manual conversion with independent original-currency totals retained. The owner-authorized archive is identified by its exact source commit in its accompanying file manifest. The [release freeze](release-freeze.md) preserves the earlier `a8860cb` evidence.
+
+## Earlier pilot checks in Cloud
 
 - Production build and PWA offline reload, IndexedDB edits, CSV partial import, byte-identical JSON restore and seven calendar alarms imported with Khal.
 - 93 unit and integration tests, including 69 date cases, and 13 Chromium scenarios passed. Accessibility automation found zero Axe violations across nine states. Keyboard focus and the mobile accessibility tree were checked separately.
@@ -12,8 +14,8 @@
 ## Open release gates
 
 1. Complete the [owner screen-reader checklist](screen-reader-checklist.md). Orca and speech tooling were unavailable in this Cloud runtime. Keyboard and Axe results do not establish WCAG conformance.
-2. The product owner independently verified that [pilot CI passed for `a8860cb`](https://github.com/EldersMahithSheshan/renewal-radar/actions/runs/49467984234). Repository protection and the trusted workflow on private `main` still require owner-approved review and integration.
-3. Before any push or workflow-triggering GitHub action, verify that the effective GitHub Actions billing controls stop paid usage at a zero-overage limit for this private repository. A budget that only sends alerts is insufficient.
-4. Obtain explicit public release approval and confirm the no-cost hosting plan. Before announcing a release, verify hosted HTTPS, headers, offline reload and browser installation on the approved origin.
+2. Trusted release validation remains outstanding. Its current jobs require a private repository, so they are skipped on public `main`. A successful standard validation run does not close this gate.
+3. Cloudflare deployment is deferred. Any later deployment requires separate approval and verification of the no-cost plan, HTTPS, headers, offline reload and browser installation on the hosted origin.
+4. LinkedIn publication is deferred.
 
 The [deployment guide](deployment-guide.md) covers host options and the live smoke test. The [portfolio brief](portfolio.md) contains the product description and screenshots for owner review. See the [test report](test-report.md), [Muse traceability](requirements-traceability.md) and [security report](security-report.md) for evidence.

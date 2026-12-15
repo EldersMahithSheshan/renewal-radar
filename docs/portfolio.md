@@ -19,6 +19,6 @@ The app supports planning from the dates and amounts entered by the user. It doe
 
 ## Portfolio assets
 
-The screenshots use synthetic records. The implementation is under private review and these assets are prepared for owner review before any publication.
+The screenshots use synthetic records. The source and portfolio assets are available in the [public GitHub repository](https://github.com/EldersMahithSheshan/renewal-radar). Cloudflare deployment and LinkedIn publication are deferred.
 
 [Mobile dashboard](screenshots/dashboard-360.png) · [Tablet dashboard](screenshots/dashboard-768.png) · [Desktop dashboard](screenshots/dashboard-1280.png)
