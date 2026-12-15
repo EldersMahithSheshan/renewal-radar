@@ -1,6 +1,6 @@
 import { ArrowRight, CalendarDays, CircleAlert, Clock3, CreditCard, Layers3, Radar, ShieldCheck, Wallet } from 'lucide-react';
 import { daysBetween, formatDate } from '../core/dates';
-import { alertsFor, categoryKey, currencyTotals, duplicateCategories, isUnused, money, upcomingCharges } from '../core/model';
+import { alertsFor, categoryKey, currencyTotals, duplicateCategories, formatAmount, isUnused, money, upcomingCharges } from '../core/model';
 import type { Subscription } from '../core/model';
 import { CategoryIcon, Empty } from './common';
 
@@ -24,7 +24,7 @@ export function Dashboard({ items, today, onboarding, onDismiss, onAdd, onData, 
   return <>
     {onboarding && items.length === 0 && <section className="welcome">
       <div><div className="welcome-kicker"><ShieldCheck size={16} aria-hidden="true" /> Stored on this device</div>
-        <h2>Know what’s renewing.</h2><p>Add a subscription or trial to see your next payment and when to cancel.</p>
+        <h2>Know what’s renewing.</h2><p>Add a subscription or free trial to see what’s due and the date to cancel by.</p>
         <div className="button-row"><button className="button highlight" onClick={onAdd}>Add your first subscription</button>
           <button className="button ghost" onClick={onData}>Import CSV <ArrowRight size={16} aria-hidden="true" /></button></div>
         <button className="welcome-dismiss" onClick={onDismiss}>Dismiss introduction</button>
@@ -33,18 +33,21 @@ export function Dashboard({ items, today, onboarding, onDismiss, onAdd, onData, 
     </section>}
     <section className="summary-grid" aria-label="Overview">
       <article className="panel summary">
-        <div className="summary-label"><span className="metric-icon mint"><Wallet size={19} /></span> Monthly cost</div>
-        {totals.length ? <dl className="totals">{totals.map(total => <div key={total.currency}><dt>{total.currency}</dt><dd>{money(total.monthly, total.currency).replace(total.currency, '').trim()}</dd></div>)}</dl> : <div className="metric">—</div>}
-        <p>Active subscriptions</p>
+        <div className="summary-label"><span className="metric-icon mint"><Wallet size={19} aria-hidden="true" /></span> Monthly cost</div>
+        {totals.length ? <dl className="totals">{totals.map(total => <div key={total.currency}><dt>{total.currency}</dt><dd>{formatAmount(total.monthly, total.currency)}</dd></div>)}</dl> : <p className="metric-empty">No active costs yet</p>}
+        {totals.length > 0 && <p>Estimated per month · active subscriptions</p>}
       </article>
       <article className="panel summary">
-        <div className="summary-label"><span className="metric-icon blue"><CreditCard size={19} /></span> Annualized cost</div>
-        {totals.length ? <dl className="totals">{totals.map(total => <div key={total.currency}><dt>{total.currency}</dt><dd>{money(total.annual, total.currency).replace(total.currency, '').trim()}</dd></div>)}</dl> : <div className="metric">—</div>}
-        <p>Estimated yearly spend</p>
+        <div className="summary-label"><span className="metric-icon blue"><CreditCard size={19} aria-hidden="true" /></span> Annualized cost</div>
+        {totals.length ? <dl className="totals">{totals.map(total => <div key={total.currency}><dt>{total.currency}</dt><dd>{formatAmount(total.annual, total.currency)}</dd></div>)}</dl> : <p className="metric-empty">No active costs yet</p>}
+        {totals.length > 0 && <p>Estimated per year · active subscriptions</p>}
       </article>
       <article className="panel summary">
-        <div className="summary-label"><span className="metric-icon sand"><CalendarDays size={19} /></span> Upcoming payments</div>
+        <div className="summary-label"><span className="metric-icon sand"><CalendarDays size={19} aria-hidden="true" /></span> Upcoming payments</div>
         <div className="metric">{upcoming.length}</div><p>Over the next 30 days</p>
+        {alerts.length > 0 && <button className="text-button summary-alerts" onClick={onAlerts}>
+          {alerts.length} {alerts.length === 1 ? 'alert' : 'alerts'} to review <ArrowRight size={16} aria-hidden="true" />
+        </button>}
       </article>
     </section>
     <div className="dashboard-grid">
@@ -58,16 +61,19 @@ export function Dashboard({ items, today, onboarding, onDismiss, onAdd, onData, 
               <span className="payment-amount">{money(item.amountMinor, item.currency)}</span>
             </button>
           </li>)}
-        </ul> : <Empty icon={<CalendarDays size={22} />} title="No upcoming payments"><p>Charges due in the next 30 days will appear here.</p></Empty>}
+        </ul> : <Empty icon={<CalendarDays size={22} />} title="No upcoming payments"><p>Scheduled charges will appear here.</p></Empty>}
       </section>
       <section className="panel content-panel">
         <header className="panel-heading"><div><h2>Needs attention</h2><p>Trial endings and cancel-by deadlines</p></div><CircleAlert size={20} aria-hidden="true" /></header>
         {alerts.length ? <>
-          <ul className="plain-list compact-list">{alerts.slice(0, 4).map(({ item, deadline, trial }) =>
+          <ul className="plain-list compact-list">{alerts.slice(0, 4).map(({ item, deadline, trial, date }) =>
             <li key={item.id}><button className="item-button" onClick={() => onView(item)}>
-              <span className={'metric-icon ' + (deadline && deadline < today ? 'rose' : 'sand')}><Clock3 size={17} /></span>
-              <span className="stack"><strong>{item.name}</strong><small>{deadline ? 'Cancel by ' + formatDate(deadline) : 'Trial ends ' + formatDate(trial)}</small></span>
-              <span className={'tag ' + (deadline && deadline < today ? 'danger-tag' : 'warning-tag')}>{deadlineLabel(deadline ?? trial!, today)}</span>
+              <span className={'metric-icon ' + (date < today ? 'rose' : 'sand')}><Clock3 size={17} /></span>
+              <span className="stack"><strong>{item.name}</strong>
+                {deadline && <small>Cancel by {formatDate(deadline)}</small>}
+                {trial && <small>Trial {trial < today ? 'ended' : 'ends'} {formatDate(trial)}</small>}
+              </span>
+              <span className={'tag ' + (date < today ? 'danger-tag' : 'warning-tag')}>{deadlineLabel(date, today)}</span>
             </button></li>)}</ul>
           <button className="text-button panel-link" onClick={onAlerts}>View all alerts <ArrowRight size={16} aria-hidden="true" /></button>
         </> : <Empty icon={<ShieldCheck size={22} />} title="You’re all caught up"><p>Urgent deadlines will appear here.</p></Empty>}

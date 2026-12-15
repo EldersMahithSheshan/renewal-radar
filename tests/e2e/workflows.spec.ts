@@ -51,7 +51,9 @@ test('keyboard-only first-run journey and trial reminder export', async ({ page 
   await expect(dialog).toBeHidden();
   await expect(page.getByText('Demo Trial saved.')).toBeVisible();
   await expect(page.getByText('Cancel by Apr 11, 2026')).toBeVisible();
+  await expect(page.getByText('Trial ends Apr 13, 2026')).toBeVisible();
   await expect(name).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeFocused();
   const reminders = page.getByRole('button', { name: 'Export reminders' });
   for (let i = 0; i < 25; i++) {
     if (await reminders.evaluate(element => element === document.activeElement)) break;
@@ -89,10 +91,21 @@ test('review, edit and cancel a trial, then filter, archive, unarchive and delet
   const link = page.getByRole('link', { name: 'Open cancellation site' });
   await expect(link).toHaveAttribute('href', 'https://example.test/cancel');
   await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  await page.context().route('https://example.test/cancel', route => route.fulfill({
+    contentType: 'text/html',
+    body: '<title>Synthetic cancellation site</title><h1>Synthetic cancellation site</h1>',
+  }));
+  const [popup] = await Promise.all([page.waitForEvent('popup'), link.click()]);
+  await expect(popup.getByRole('heading', { name: 'Synthetic cancellation site' })).toBeVisible();
+  expect(await popup.evaluate(() => ({ opener: window.opener, referrer: document.referrer }))).toEqual({
+    opener: null, referrer: '',
+  });
+  await popup.close();
   await page.getByRole('button', { name: 'Mark cancelled' }).click();
   await expect(page.getByRole('dialog').getByText('Cancelled', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Close dialog' }).click();
   await expect(page.getByRole('button', { name: /Canvas Studio/ })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Alerts', exact: true })).toBeFocused();
   await page.getByRole('link', { name: 'Subscriptions', exact: true }).click();
   await page.getByLabel('Search by name').fill('film');
   await expect(page.getByRole('row')).toHaveCount(2);

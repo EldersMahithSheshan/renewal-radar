@@ -20,13 +20,21 @@ for (const width of widths) test(`responsive dashboard and subscriptions at ${wi
   await page.getByRole('link', { name: 'Subscriptions' }).click();
   await expect(page.getByRole('table', { name: 'Subscriptions and trials' })).toBeVisible();
   expect(await noOverflow()).toBe(true);
-  await page.getByRole('button', { name: 'Add subscription', exact: true }).click();
-  expect(await page.getByRole('dialog').evaluate(element => element.scrollWidth <= element.clientWidth + 2)).toBe(true);
+  const add = page.getByRole('button', { name: 'Add subscription', exact: true });
+  await add.click();
+  const dialog = page.getByRole('dialog');
+  expect(await dialog.evaluate(element => element.scrollWidth <= element.clientWidth + 2)).toBe(true);
+  await expect(dialog.getByRole('button', { name: 'Close dialog' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(add).toBeFocused();
 });
 
 test('local CRUD and calendar work offline and no application data crosses the network', async ({ page, context, baseURL }) => {
   const traffic: { url: string; method: string; body: string | null }[] = [];
+  const sockets: string[] = [];
   context.on('request', request => traffic.push({ url: request.url(), method: request.method(), body: request.postData() }));
+  page.on('websocket', socket => sockets.push(socket.url()));
   await start(page);
   await populate(page);
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
@@ -55,12 +63,22 @@ test('local CRUD and calendar work offline and no application data crosses the n
   await page.getByRole('button', { name: 'Save subscription' }).click();
   await expect(page.getByText('Private synthetic sentinel saved.')).toBeVisible();
   expect(traffic.length).toBeGreaterThan(0);
-  expect(traffic.filter(request => !request.url.startsWith(baseURL + '/') || request.method !== 'GET'
-    || request.body || /sentinel|4\.25|Filmroom/i.test(decodeURIComponent(request.url)))).toEqual([]);
+  const shellPath = /^\/(?:index\.html|sw\.js|manifest\.webmanifest|icon(?:-(?:192|512))?\.(?:svg|png)|assets\/index-[\w-]+\.(?:css|js))?$/;
+  expect(traffic.filter(request => {
+    const url = new URL(request.url);
+    return url.origin !== baseURL || !shellPath.test(url.pathname) || url.search || url.hash
+      || request.method !== 'GET' || request.body;
+  })).toEqual([]);
+  expect(sockets).toEqual([]);
 });
 
 test('production CSP blocks inline execution and markup is rendered as text', async ({ page }) => {
   await start(page);
+  const response = await page.request.get('/');
+  const headers = response.headers();
+  expect(headers['content-security-policy']).toContain("frame-ancestors 'none'");
+  expect(headers['x-content-type-options']).toBe('nosniff');
+  expect(headers['referrer-policy']).toBe('no-referrer');
   const policy = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
   expect(policy).toContain("default-src 'none'");
   expect(policy).toContain("connect-src 'self'");
@@ -85,7 +103,6 @@ test('axe checks dashboard, subscriptions, alerts, the add dialog and CSV review
   expect(path, 'Set RENEWAL_AXE_PATH to the standalone axe-core script').toBeTruthy();
   await page.addInitScript({ path });
   await start(page);
-  await populate(page);
   async function audit(label: string) {
     const findings = await page.evaluate(async () => {
       const axe = (window as Window & { axe?: { run: () => Promise<{ violations: { id: string; impact: string; nodes: { target: string[] }[] }[] }> } }).axe;
@@ -94,7 +111,9 @@ test('axe checks dashboard, subscriptions, alerts, the add dialog and CSV review
     });
     expect(findings, label).toEqual([]);
   }
-  await audit('Dashboard');
+  await audit('First-run dashboard');
+  await populate(page);
+  await audit('Populated dashboard');
   await page.getByRole('link', { name: 'Subscriptions' }).click();
   await audit('Subscriptions');
   await page.getByRole('link', { name: 'Alerts' }).click();
@@ -136,4 +155,21 @@ test('mobile-throttled LCP and CLS satisfy initial load budgets', async ({ page,
   console.log(`Mobile LCP ${Math.round(lcp)} ms, CLS ${cls.toFixed(3)}`);
   expect(lcp).toBeLessThan(2500);
   expect(cls).toBeLessThanOrEqual(0.1);
+});
+
+test('local storage failure is announced and the retry restores onboarding', async ({ page }) => {
+  await page.addInitScript(() => {
+    const open = IDBFactory.prototype.open;
+    IDBFactory.prototype.open = function () {
+      IDBFactory.prototype.open = open;
+      throw new DOMException('Synthetic one-time storage failure.', 'InvalidStateError');
+    };
+  });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Couldn’t open local storage' })).toBeVisible();
+  await expect(page.getByRole('alert')).toContainText('Synthetic one-time storage failure.');
+  await expect(page.getByRole('button', { name: 'Add subscription', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: 'Retry storage' }).click();
+  await expect(page.getByRole('button', { name: 'Add your first subscription' })).toBeEnabled();
+  await expect(page.getByRole('alert')).toHaveCount(0);
 });

@@ -43,6 +43,12 @@ export function minorDigits(currency: string) {
   return new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
 }
 
+export function formatAmount(amount: number, currency: string) {
+  const digits = minorDigits(currency);
+  return new Intl.NumberFormat('en', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+    .format(amount / 10 ** digits);
+}
+
 export function money(amount: number, currency: string) {
   return new Intl.NumberFormat('en', { style: 'currency', currency, currencyDisplay: 'code' })
     .format(amount / 10 ** minorDigits(currency));

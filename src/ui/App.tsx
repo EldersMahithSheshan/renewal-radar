@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bell, CalendarDays, ChartNoAxesColumnIncreasing, Database, Layers3, LockKeyhole, Plus, Radar, ShieldCheck } from 'lucide-react';
+import { Bell, CalendarDays, ChartNoAxesColumnIncreasing, Database, DatabaseZap, Layers3, LockKeyhole, Plus, Radar, ShieldCheck } from 'lucide-react';
 import { formatDate, todayISO } from '../core/dates';
 import { defaultSettings, deleteItem, openDatabase, readDatabase, replaceDatabase, saveItems, saveSettings } from '../core/storage';
 import type { Settings } from '../core/storage';
@@ -131,6 +131,12 @@ export function App() {
   }
 
   const add = () => show({ kind: 'editor' });
+  async function dismissOnboarding() {
+    const dismissed = await update(connection => saveSettings(connection, { dismissedOnboarding: true }), 'Introduction dismissed.');
+    if (dismissed && document.activeElement === document.body) {
+      requestAnimationFrame(() => document.getElementById('main-heading')?.focus());
+    }
+  }
   const details = (item: Subscription) => show({ kind: 'details', item });
   const items = data?.items ?? [];
   const hasReminders = items.some(item => cancellationDate(item, today));
@@ -158,17 +164,20 @@ export function App() {
         <div><h1 id="main-heading" tabIndex={-1}>{nav[page].label}</h1><p>{nav[page].description}</p></div>
         {page !== 'data' && <div className="button-row heading-actions">
           {page === 'dashboard' && hasReminders && <button className="button secondary" onClick={() => show({ kind: 'calendar', items })}><DownloadIcon /> Export reminders</button>}
-          <button className="button primary" onClick={add} disabled={!data}><Plus size={19} aria-hidden="true" /> Add subscription</button>
+          <button className="button primary" onClick={add} disabled={!data}><Plus size={18} aria-hidden="true" /> Add subscription</button>
         </div>}
       </header>
       <div className="announcements" aria-live="polite" aria-atomic="true">{notice && <p className="notice success">{notice}</p>}</div>
       {error && !view && page !== 'data' && <p className="notice error" role="alert">{error}</p>}
       {offlineError && <p className="notice error" role="alert">Offline files could not be prepared. Reload while online to try again.</p>}
-      {openError ? <section className="panel data-card"><p role="alert">Local storage could not be opened. {openError}</p>
+      {openError ? <section className="panel data-card storage-error" aria-labelledby="storage-error-heading">
+        <span className="metric-icon rose"><DatabaseZap size={19} aria-hidden="true" /></span>
+        <h2 id="storage-error-heading">Couldn’t open local storage</h2>
+        <p role="alert">{openError} Check that this browser allows site storage, then try again.</p>
         <button className="button secondary" onClick={() => { setOpenError(''); setAttempt(attempt + 1); }}>Retry storage</button>
       </section> : !data ? <div className="panel loading" role="status">Loading local subscriptions…</div> : <>
         {page === 'dashboard' && <Dashboard items={items} today={today} onboarding={!data.settings.dismissedOnboarding} onAdd={add}
-          onDismiss={() => void update(connection => saveSettings(connection, { dismissedOnboarding: true }), 'Introduction dismissed.')}
+          onDismiss={() => void dismissOnboarding()}
           onView={details} onData={() => go('data')} onAlerts={() => go('alerts')} />}
         {page === 'subscriptions' && <Subscriptions items={items} today={today} onView={details} onAdd={add} />}
         {page === 'alerts' && <Alerts items={items} today={today} onView={details} onCalendar={() => show({ kind: 'calendar', items })} />}

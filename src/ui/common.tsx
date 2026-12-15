@@ -7,8 +7,16 @@ export function Modal({ title, children, onClose }: { title: string; children: R
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const element = dialog.current;
+    const opener = document.activeElement;
     element?.showModal();
-    return () => element?.close();
+    return () => {
+      element?.close();
+      requestAnimationFrame(() => {
+        if (document.activeElement !== document.body || document.querySelector('dialog[open]')) return;
+        if (opener instanceof HTMLElement && opener.isConnected && opener.getClientRects().length) opener.focus();
+        else document.getElementById('main-heading')?.focus();
+      });
+    };
   }, []);
   return <dialog ref={dialog} className="dialog" aria-labelledby="dialog-title" onCancel={event => {
     event.preventDefault();
