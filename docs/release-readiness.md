@@ -1,6 +1,6 @@
 # Release readiness
 
-**Recommendation: approve the polish for private review and keep public deployment gated.** The static build is prepared for an owner-approved zero-cost deployment. This validation run created no hosted service or paid resource.
+**Recommendation: retain the frozen build for private review until the public release gates are met.** The verified artifact is built from `a8860cb`. The documentation-only follow-up is tracked separately. See the [release freeze and archive manifest](release-freeze.md).
 
 ## Verified in Cloud
 
@@ -11,8 +11,8 @@
 
 ## Open release gates
 
-1. Complete a manual screen-reader smoke test. Orca and speech tooling were unavailable in this Cloud runtime. Keyboard and Axe results do not establish WCAG conformance.
-2. Verify remote GitHub Actions results and repository protections. Run the trusted validation workflow on private `main` after owner-approved review and integration.
-3. Confirm the no-cost hosting plan and product license, and obtain explicit public release approval. Before announcing a release, verify actual hosted HTTPS, headers, offline reload and browser installation on the approved origin.
+1. Complete the [owner screen-reader checklist](screen-reader-checklist.md). Orca and speech tooling were unavailable in this Cloud runtime. Keyboard and Axe results do not establish WCAG conformance.
+2. The product owner independently verified that [pilot CI passed for `a8860cb`](https://github.com/EldersMahithSheshan/renewal-radar/actions/runs/49467984234). Repository protection and the trusted workflow on private `main` still require owner-approved review and integration.
+3. Confirm the no-cost hosting plan and [product license and rights](licensing-review.md), approve the manual-conversion scope for public release, and obtain explicit public release approval. Before announcing a release, verify actual hosted HTTPS, headers, offline reload and browser installation on the approved origin.
 
 The [deployment guide](deployment-guide.md) covers host options and the live smoke test. The [portfolio brief](portfolio.md) contains the product description and screenshots for owner review. See the [test report](test-report.md), [Muse traceability](requirements-traceability.md) and [security report](security-report.md) for evidence.

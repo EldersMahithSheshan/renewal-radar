@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 316" role="img" aria-labelledby="title desc">
+  <title id="title">RenewalRadar</title>
+  <desc id="desc">A local-first tracker for subscriptions, free trials and cancellation deadlines.</desc>
+  <defs>
+    <linearGradient id="back" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#102d25"/>
+      <stop offset="1" stop-color="#285344"/>
+    </linearGradient>
+    <radialGradient id="sweep">
+      <stop stop-color="#c8f088" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#c8f088" stop-opacity=".03"/>
+    </radialGradient>
+  </defs>
+  <rect x="1" y="1" width="1118" height="314" rx="24" fill="url(#back)" stroke="#5b8a72"/>
+  <g font-family="system-ui,-apple-system,Segoe UI,sans-serif">
+    <g transform="translate(68 65)">
+      <rect width="55" height="55" rx="14" fill="#c8f088"/>
+      <g fill="none" stroke="#15372c" stroke-width="2.4">
+        <circle cx="27.5" cy="27.5" r="17"/>
+        <circle cx="27.5" cy="27.5" r="9"/>
+        <path d="M27.5 27.5l15-15" stroke-linecap="round"/>
+      </g>
+      <circle cx="27.5" cy="27.5" r="2.7" fill="#15372c"/>
+    </g>
+    <text x="71" y="191" font-size="74" font-weight="740" letter-spacing="-4.5" fill="#fff">Renewal<tspan fill="#c8f088">Radar</tspan></text>
+    <text x="73" y="239" font-size="26" fill="#d6e9e0">See what renews next and when to cancel.</text>
+  </g>
+  <g transform="translate(900 158)">
+    <path d="M0 0 68-105A125 125 0 0 1 124-12Z" fill="url(#sweep)"/>
+    <g fill="none" stroke="#9bd496" stroke-opacity=".42">
+      <circle r="124"/><circle r="96"/><circle r="68"/><circle r="39"/>
+      <path d="M-124 0h248M0-124v248" stroke-opacity=".22"/>
+    </g>
+    <path d="M0 0 85-86" stroke="#c8f088" stroke-width="2.6" stroke-linecap="round"/>
+    <circle r="5" fill="#c8f088"/>
+    <circle cx="82" cy="-25" r="5" fill="#c8f088"/>
+    <circle cx="-58" cy="31" r="4" fill="#9bd496"/>
+    <circle cx="39" cy="68" r="4" fill="#9bd496"/>
+  </g>
+</svg>

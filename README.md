@@ -1,38 +1,103 @@
-# RenewalRadar
+![RenewalRadar. See what renews next and when to cancel.](docs/branding/hero.svg)
 
-RenewalRadar is a local-first web app for tracking subscriptions and free trials. It shows the next payments, estimated recurring costs by currency, and dates to cancel before a trial or renewal.
+![React](docs/branding/react.svg) ![TypeScript](docs/branding/typescript.svg) ![Vite](docs/branding/vite.svg) ![Progressive Web App](docs/branding/pwa.svg) ![IndexedDB](docs/branding/indexeddb.svg)
 
-![RenewalRadar dashboard with synthetic subscriptions at desktop width](docs/screenshots/dashboard-1280.png)
+[![Pilot CI passed for a8860cb](docs/branding/ci.svg)](https://github.com/EldersMahithSheshan/renewal-radar/actions/runs/49467984234) ![106 automated tests](docs/branding/tests.svg) ![Local-first](docs/branding/privacy.svg) ![Offline support](docs/branding/offline.svg) ![Responsive](docs/branding/responsive.svg)
 
-[Tablet screenshot](docs/screenshots/dashboard-768.png) · [Mobile screenshot](docs/screenshots/dashboard-360.png)
+RenewalRadar is a local-first subscription and free-trial tracker. It helps people who manage recurring charges across providers see the next payment, check estimated spending, and calculate when to cancel. Enter records manually and keep them in the current browser. Export a backup to move them to another browser.
+
+[Product tour](#product-tour) · [Features](#features) · [Architecture](#architecture) · [Engineering evidence](#engineering-evidence) · [Run locally](#run-locally) · [Privacy](#privacy) · [Project notes](#project-notes)
+
+## Product tour
+
+![Desktop dashboard aggregating synthetic monthly and annual costs by billing currency, with upcoming payments and trial deadlines](docs/screenshots/dashboard-1280.png)
+
+| Workflow | Screens |
+| --- | --- |
+| Manage subscriptions | [Subscription list](docs/screenshots/subscriptions.png) · [Add](docs/screenshots/add-subscription.png) · [Edit](docs/screenshots/edit-subscription.png) |
+| Review spending and deadlines | [LKR conversion](docs/screenshots/currency-lkr.png) · [Alerts](docs/screenshots/alerts.png) · [Calendar export](docs/screenshots/calendar-export.png) |
+| Move or back up records | [CSV and JSON controls](docs/screenshots/data-tools.png) · [CSV import preview](docs/screenshots/csv-review.png) · [JSON restore confirmation](docs/screenshots/json-restore.png) |
+| Responsive dashboard | [Mobile 360 px](docs/screenshots/dashboard-360.png) · [Tablet 768 px](docs/screenshots/dashboard-768.png) · [Desktop 1280 px](docs/screenshots/dashboard-1280.png) |
+
+<details>
+<summary>View the 8-second product tour</summary>
+
+![Screen captures showing the dashboard, add form, LKR estimate, trial alerts, and calendar export dialog](docs/screenshots/pilot-tour.gif)
+
+</details>
+
+The screenshots and tour were captured from the running production build at the reviewed commit using synthetic subscriptions and example exchange rates.
+
+## Features
+
+| Feature | How it helps | Where to use it |
+| --- | --- | --- |
+| Subscription and trial records | Track renewal dates, usage, status, notes and optional cancellation links. | In **Subscriptions**, add or edit, use templates, search, filter and sort. Mark a record paused, cancelled or archived, or delete it. |
+| Spending overview | Compare estimated monthly and annual costs by billing currency, see upcoming payments, and spot unused subscriptions or shared categories. | Open **Dashboard**. Choose **Original currencies** for separate totals or a reporting currency such as LKR and enter rates for conversions. |
+| Trial and renewal alerts | See upcoming and overdue cancellation deadlines. | Open **Alerts** to review details. Download an ICS file for a calendar app and use the provider’s site for any cancellation. |
+| CSV and backup tools | Check imports before saving and keep your own copy. | In **Data**, map CSV fields and review row errors, export CSV or JSON, restore a JSON backup, or reset browser data. |
+| Offline use | Review and edit records after the app has loaded and cached its files. | Open the production app over HTTPS or localhost. Use your browser’s install command where available. |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI["Dashboard, subscriptions, alerts and data tools"] --> App["React application"]
+  App --> Core["Renewal dates, spending estimates and validation"]
+  App --> Local["IndexedDB records and preferences"]
+  App --> Transfer["CSV, JSON and ICS import or export"]
+  Transfer --> Core
+  Worker["Service worker"] --> Cache["Static app shell cache"]
+  Cache --> UI
+```
+
+| Layer | Technology and layout |
+| --- | --- |
+| Interface | React, TypeScript, and responsive CSS in `src/ui/` and `src/styles.css` |
+| Domain and storage | Date, currency, validation, import and persistence modules in `src/core/` |
+| Static production build | Vite, app manifest and icons in `public/`, generated worker in `dist/` |
+| Quality and release | Vitest and Playwright in `tests/`, local verification in `scripts/`, GitHub Actions and release documents |
+
+## Engineering evidence
+
+| Check | Reviewed build at `a8860cb` |
+| --- | --- |
+| Automated tests | 93 unit and integration tests, including 69 date cases, and 13 Chromium browser scenarios passed. |
+| Build and performance | 88,928 gzip bytes of initial JS. The clean freeze rebuild measured 1.220 s LCP and 0.000 CLS at 360 px with CPU and network throttling. |
+| Accessibility and responsive layout | Zero Axe violations across nine tested states. Keyboard-only first-run trial and ICS export passed. Layout checks passed at 360, 768 and 1280 px. Manual screen-reader review remains open. |
+| Privacy and security | Offline reload and strict policy checks passed. Browser traffic checks observed same-origin static asset requests and zero user-data egress. Dependency audit and secret scanning reported zero findings. |
+| GitHub Actions | Private pilot CI passed for `a8860cb`, as independently verified by the product owner. The trusted release workflow remains a separate gate. [Pilot CI run](https://github.com/EldersMahithSheshan/renewal-radar/actions/runs/49467984234) |
+
+See [test evidence](docs/test-report.md), [Muse traceability](docs/requirements-traceability.md) and [release gates](docs/release-readiness.md).
 
 ## Run locally
 
-Use Node.js 24 and npm from this checkout.
+Use Node.js 24, npm and authorized access to the private repository.
 
 ```sh
+git clone --branch codex/renewal-radar-pilot https://github.com/EldersMahithSheshan/renewal-radar.git
+cd renewal-radar
 npm ci --ignore-scripts
 npm run dev
 ```
-
-For the installable app and offline behavior, run the production build on a secure origin. Localhost is supported for development.
-
-```sh
-npm run build
-npm run preview
-```
-
-## Verify changes
 
 ```sh
 npm run lint
 npm run typecheck
 npm test
-npm audit --audit-level=high
-npm run verify:licenses
+npm run build
 npm run verify:bundle
+npm run preview
 ```
 
-The bundle check reads an existing production build. Browser and secret scanning setup is documented in the [test report](docs/test-report.md).
+Use the [browser-test setup](docs/test-report.md#reproduce-the-checks) for Playwright and the standalone accessibility tool. For an installable PWA, visit the production preview over localhost or an approved HTTPS origin, wait for the initial load, and use your browser’s install command if offered. The [deployment guide](docs/deployment-guide.md) covers Cloudflare Pages Direct Upload and the release gates.
 
-[User guide](docs/user-guide.md) · [Architecture](docs/architecture.md) · [Security](SECURITY.md) · [Release readiness](docs/release-readiness.md) · [Deployment guide](docs/deployment-guide.md) · [Portfolio brief](docs/portfolio.md)
+## Privacy
+
+Records and preferences stay in IndexedDB for the current browser profile and site origin. RenewalRadar uses your entered rates to produce dashboard estimates and preserves the original charges. It uses no bank connection, account, analytics or FX feed. CSV, JSON and ICS exports can disclose financial details if shared. Keep a JSON backup before clearing site data or moving to another origin. Review the [privacy assessment](docs/privacy-assessment.md) and [security controls](SECURITY.md).
+
+## Project notes
+
+Mahith Sheshan is the product owner. Development and documentation were AI-assisted. The implementation uses calendar-date arithmetic for month-end billing, exact decimal conversion from user-supplied rates, and an offline cache for the app shell. Changes were reviewed on a private pilot branch against unit, browser, privacy and accessibility checks.
+
+Manual screen-reader review, license approval and verification on the approved hosting origin remain release gates. Possible future work includes broader assistive-technology coverage and opt-in encrypted backups. See the [portfolio brief](docs/portfolio.md) and the [licensing review](docs/licensing-review.md).

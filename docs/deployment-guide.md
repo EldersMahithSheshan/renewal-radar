@@ -19,6 +19,17 @@ npm run preview
 
 This Cloud environment could not retrieve the provider pricing documentation. Verify live plan limits before choosing a provider. No hosting account, custom domain, paid add-on, hosted project, or public URL was created.
 
+## Cloudflare Pages Free Direct Upload
+
+Carry out these steps after the owner approves public deployment and has verified the account plan, quotas and billing terms. The production `pages.dev` hostname is public. Direct Upload publishes compiled files without granting Cloudflare access to the private GitHub repository.
+
+1. Verify the archive SHA-256 against the [frozen manifest](release-freeze.md#frozen-archive-evidence). On Windows PowerShell use `Get-FileHash .\RenewalRadar-a8860cb.zip -Algorithm SHA256`. On Linux use `sha256sum -c RenewalRadar-a8860cb.zip.sha256` with both files in the same directory.
+2. Choose **Workers & Pages** in the owner’s Cloudflare dashboard and create a Pages project using **Direct Upload**. Choose the free plan and the supplied `pages.dev` hostname. Confirm the terms and any billing or usage settings in the account before publishing.
+3. Upload the tested ZIP or its extracted folder. Keep `index.html` and `_headers` at the root of the upload, and keep `THIRD-PARTY-NOTICES.txt` alongside them. Use a Pages project for the static upload; do not provision an additional worker, function, custom domain or paid service.
+4. Before any announcement, run the HTTPS and offline smoke test below. In PowerShell use `curl.exe -I`; in Linux or macOS use `curl -I`. Check the root response and `/sw.js`. Test a fresh browser profile with synthetic records and confirm a reload works offline after the service worker controls the app.
+
+[Cloudflare Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) · [Response headers](https://developers.cloudflare.com/pages/configuration/headers/) · [Free-plan limits](https://developers.cloudflare.com/pages/platform/limits/)
+
 ## Deployment requirements and smoke test
 
 1. Obtain owner approval for public distribution and confirm the product license. Upload only the built static contents. Keep the private repo and review workflow separate.
