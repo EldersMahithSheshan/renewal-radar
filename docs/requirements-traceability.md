@@ -1,0 +1,19 @@
+# Requirements traceability
+
+| ID | Implementation and validation |
+| --- | --- |
+| FR1 | Editor, detail view, IndexedDB and archive filters. Browser verified create, edit, cancel, archive, unarchive and delete. |
+| FR2 | Local date module and per-currency cost model. Unit tests verify recurrences and exact fixture totals. |
+| FR3 | Dashboard payment list, urgent trials, unused flags and category overlap. Unit and browser fixtures exercise the overview. |
+| FR4 | CSV preview, partial import and row errors, CSV download, JSON backup, transactional replacement. Unit and browser round trips verified. |
+| FR5 | Alerts and ICS export with one-day alarm. Unit tests and Khal verified format and calendar import. |
+| FR6 | Quick-add templates. Browser test verifies amount and next charge date remain user inputs. |
+| FR7 | Name search, category and status filters, charge/deadline sorting and annual-value sorting within currencies. Browser workflow exercises archive filters and search. |
+| AC1 | Passed. 69 date cases include month-end, leap years, custom cycles and deadline boundaries. |
+| AC2 | Passed. 15 valid rows imported, five errors reported with line numbers. Export, reset and restore matched byte for byte. |
+| AC3 | Passed. Calendar unit tests and Khal import verified seven all-day events with alarms. |
+| AC4 | Passed. Hand-calculated USD, EUR and JPY fixture totals matched. |
+| AC5 | Offline, network egress, Axe and keyboard checks passed. The independent manual screen-reader check remains open under the shared accessibility requirements. |
+| AC6 | Passed in the tested Chromium configuration. Responsive, bundle size and mobile LCP budgets were met. |
+
+See the [test report](test-report.md) and [release readiness](release-readiness.md).
