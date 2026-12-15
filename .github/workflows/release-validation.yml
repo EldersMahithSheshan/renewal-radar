@@ -1,0 +1,23 @@
+name: Trusted release validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-main:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private
+    uses: ./.github/workflows/validate.yml
+
+  verify-owner-review:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private
+    needs: validate-main
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: pilot-release-review
+    permissions: {}
+    steps:
+      - name: Record validation result
+        run: echo "Checks passed for private main. Independently review the manual gates before authorizing release."
