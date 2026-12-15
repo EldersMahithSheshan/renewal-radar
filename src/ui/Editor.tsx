@@ -17,10 +17,14 @@ export const cycleLabels = {
   weekly: 'Weekly', monthly: 'Monthly', quarterly: 'Quarterly', annual: 'Annual', custom: 'Custom days',
 };
 
-export function Editor({ item, onClose, onSave, busy, today, error }: {
-  item?: Subscription; onClose: () => void; onSave: (item: Subscription) => Promise<void>; busy: boolean; today: string; error: string;
+export function Editor({ item, onClose, onSave, busy, today, error, initialCurrency }: {
+  item?: Subscription; onClose: () => void; onSave: (item: Subscription) => Promise<void>; busy: boolean; today: string; error: string; initialCurrency: string;
 }) {
-  const [form, setForm] = useState(() => item ? toForm(item) : blankForm(today));
+  const [form, setForm] = useState(() => {
+    if (item) return toForm(item);
+    const initial = blankForm(today);
+    return initialCurrency ? { ...initial, currency: initialCurrency } : initial;
+  });
   const [errors, setErrors] = useState<ReturnType<typeof validateForm>['errors']>({});
   const prefix = useId();
   function change<K extends keyof FormData>(key: K, value: FormData[K]) {

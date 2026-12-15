@@ -10,6 +10,8 @@ Open a subscription to see its cost estimates and deadline. Edit it, mark it can
 
 The dashboard shows active recurring costs per currency and charges scheduled over the next 30 days. Alerts show overdue deadlines and those within seven days. A subscription is flagged as unused after more than 60 days since the last-used date, or since its start date if usage has never been recorded. An alert may include a cancellation link you saved. After taking action at the provider, return here and update the status.
 
+Use **Spending currency** on the dashboard to show costs and upcoming payments in **LKR · Sri Lankan rupee** or another recorded currency. Choose **All currencies** to see the full dashboard. Your selection is saved in this browser and prefills the currency when you add a subscription from the dashboard. Amounts stay in their original currencies and alerts cover all records.
+
 To add a calendar reminder, choose **Export reminders** on Dashboard or export a single reminder from the subscription detail. Review the privacy notice and import the ICS file in your calendar client. Calendar notifications depend on that client’s settings.
 
 ## Import, export, or reset data

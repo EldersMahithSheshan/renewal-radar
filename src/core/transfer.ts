@@ -1,4 +1,4 @@
-import { blankForm, cancellationDate, toForm, validateForm } from './model';
+import { blankForm, cancellationDate, currencies, toForm, validateForm } from './model';
 import type { FormData, Subscription } from './model';
 import { addDays } from './dates';
 import { maxRecords } from './storage';
@@ -171,8 +171,12 @@ export function parseBackup(text: string): { items: Subscription[]; settings: Se
   }
   if (!object(data) || !hasKeys(data, ['format', 'version', 'settings', 'items'])
       || data.format !== 'renewal-radar' || data.version !== 1 || !Array.isArray(data.items)
-      || !object(data.settings) || !hasKeys(data.settings, ['dismissedOnboarding'])
-      || typeof data.settings.dismissedOnboarding !== 'boolean') {
+      || !object(data.settings)
+      || typeof data.settings.dismissedOnboarding !== 'boolean'
+      || !(hasKeys(data.settings, ['dismissedOnboarding']) ||
+        (hasKeys(data.settings, ['dismissedOnboarding', 'dashboardCurrency'])
+          && typeof data.settings.dashboardCurrency === 'string'
+          && (data.settings.dashboardCurrency === '' || currencies.includes(data.settings.dashboardCurrency))))) {
     throw new Error('Use a supported RenewalRadar JSON backup.');
   }
   if (data.items.length > maxRecords) throw new Error(`The backup exceeds ${maxRecords} records.`);
@@ -192,7 +196,9 @@ export function parseBackup(text: string): { items: Subscription[]; settings: Se
     ids.add(item.id);
     return item;
   });
-  return { items, settings: { dismissedOnboarding: data.settings.dismissedOnboarding } };
+  const settings: Settings = { dismissedOnboarding: data.settings.dismissedOnboarding };
+  if (typeof data.settings.dashboardCurrency === 'string') settings.dashboardCurrency = data.settings.dashboardCurrency;
+  return { items, settings };
 }
 
 function icsEscape(text: string) {

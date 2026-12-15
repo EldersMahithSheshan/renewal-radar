@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { csvTwenty } from '../unit/fixtures';
-import { importCsv, populate, start } from './fixtures';
+import { importCsv, populate, seed, start } from './fixtures';
 
 test('keyboard-only first-run journey and trial reminder export', async ({ page }) => {
   await start(page);
@@ -168,4 +168,40 @@ test('quick-add prefills template metadata and retains user-entered amount and n
   await dialog.getByLabel('Next charge date').fill('2026-04-12');
   await dialog.getByRole('button', { name: 'Save subscription' }).click();
   await expect(page.getByText('Microsoft 365 saved.')).toBeVisible();
+});
+
+
+test('dashboard switches to Sri Lankan rupees without converting or hiding other-currency alerts', async ({ page }) => {
+  await start(page);
+  const filter = page.getByLabel('Spending currency');
+  await expect(filter).toHaveValue('');
+  await expect(filter.getByRole('option', { name: 'LKR · Sri Lankan rupee' })).toHaveCount(1);
+  await importCsv(page, seed + '\nLocal Stream,Entertainment,1250.50,LKR,monthly,2026-01-09,2026-04-14,,active,2026-04-09');
+  await page.getByRole('button', { name: 'Import valid rows' }).click();
+  await expect(page.getByText('7 imported · 0 skipped.')).toBeVisible();
+  await page.getByRole('link', { name: 'Dashboard', exact: true }).click();
+
+  const totals = page.getByRole('region', { name: 'Overview' });
+  const payments = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Upcoming payments', exact: true }) });
+  await expect(totals).toContainText('USD');
+  await expect(totals).toContainText('LKR');
+  await filter.selectOption('LKR');
+  await expect(totals).toContainText('1,250.50');
+  await expect(totals).toContainText('15,006.00');
+  await expect(totals).not.toContainText('USD');
+  await expect(payments.getByText('Local Stream')).toBeVisible();
+  await expect(payments.getByText('Filmroom')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Filmroom Cancel by/ })).toBeVisible();
+
+  await page.reload();
+  await expect(filter).toHaveValue('LKR');
+  await page.getByRole('button', { name: 'Add subscription', exact: true }).click();
+  await expect(page.getByRole('dialog').getByLabel('Currency')).toHaveValue('LKR');
+  await page.keyboard.press('Escape');
+  await filter.selectOption('EUR');
+  await expect(totals).toContainText('EUR');
+  await expect(totals).not.toContainText('LKR');
+  await filter.selectOption('');
+  await expect(totals).toContainText('USD');
+  await expect(totals).toContainText('LKR');
 });

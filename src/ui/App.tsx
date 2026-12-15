@@ -139,6 +139,7 @@ export function App() {
   }
   const details = (item: Subscription) => show({ kind: 'details', item });
   const items = data?.items ?? [];
+  const dashboardCurrency = data?.settings.dashboardCurrency ?? '';
   const hasReminders = items.some(item => cancellationDate(item, today));
   const currentItem = view && 'item' in view ? items.find(item => item.id === view.item?.id) ?? view.item : undefined;
 
@@ -177,6 +178,7 @@ export function App() {
         <button className="button secondary" onClick={() => { setOpenError(''); setAttempt(attempt + 1); }}>Retry storage</button>
       </section> : !data ? <div className="panel loading" role="status">Loading local subscriptions…</div> : <>
         {page === 'dashboard' && <Dashboard items={items} today={today} onboarding={!data.settings.dismissedOnboarding} onAdd={add}
+          currency={dashboardCurrency} onCurrencyChange={currency => void update(connection => saveSettings(connection, { dashboardCurrency: currency }), 'Dashboard currency updated.')}
           onDismiss={() => void dismissOnboarding()}
           onView={details} onData={() => go('data')} onAlerts={() => go('alerts')} />}
         {page === 'subscriptions' && <Subscriptions items={items} today={today} onView={details} onAdd={add} />}
@@ -187,7 +189,7 @@ export function App() {
           onReset={() => update(connection => replaceDatabase(connection, [], defaultSettings), 'Local data deleted.')} />}
       </>}
     </main>
-    {view?.kind === 'editor' && <Editor item={view.item} today={today} busy={busy} error={error} onClose={() => show(null)}
+    {view?.kind === 'editor' && <Editor item={view.item} today={today} busy={busy} error={error} initialCurrency={page === 'dashboard' ? dashboardCurrency : ''} onClose={() => show(null)}
       onSave={async item => {
         if (await update(connection => saveItems(connection, [item]), `${item.name} saved.`)) show(null);
       }} />}

@@ -5,12 +5,12 @@ Validated locally with Node.js 24, Chromium 156 and synthetic records. The produ
 | Check | Observed result |
 | --- | --- |
 | Unit and integration | 92 passed across three files, including 69 date cases. Coverage includes month-end anchoring, leap years, DST boundaries, buffers, trial status, currency totals, CSV, backup validation and IndexedDB transactions. |
-| Browser | 12 Playwright scenarios passed. Includes keyboard-only first run, trial cancellation site and status, archives, CRUD, templates, CSV/JSON restoration, responsive layouts, storage recovery, offline, egress, CSP, Axe and performance. |
+| Browser | 13 Playwright scenarios passed. Includes keyboard-only first run, trial cancellation site and status, archives, CRUD, templates, CSV/JSON restoration, responsive layouts, storage recovery, saved currency filtering, offline, egress, CSP, Axe and performance. |
 | CSV and backup | The 20-row fixture returned 15 valid rows and five errors at lines 3, 6, 10, 16 and 20. IndexedDB reset and browser restore reproduced the JSON backup byte for byte. |
 | Calendar interoperability | Khal 0.14.1 imported seven exported all-day events into a local calendar. Dates and all seven one-day-before alarms were present. |
 | Accessibility | Axe-core 4.14.1 returned zero violations across six desktop states and two mobile views. Keyboard-only add, trial selection, date input, save and ICS download passed. Escape restored focus to the opener, and save moved focus to the page heading when the first-run button disappeared. A separate Chromium accessibility-tree check confirmed the mobile main landmark, onboarding actions and dialog name. |
 | Responsive | 360, 768 and 1280 px passed horizontal overflow and navigation target checks. See [screenshots](screenshots/). |
-| Performance | Initial JS was 87,415 gzip bytes against a 250,000-byte budget. With a 360 px viewport, 4× CPU slowdown, 1.6 Mbps download and 150 ms latency, LCP was 1.200 s in the screenshot run and 1.456 s in the final rerun. CLS was 0.000 in both runs. |
+| Performance | Initial JS was 87,785 gzip bytes against a 250,000-byte budget. With a 360 px viewport, 4× CPU slowdown, 1.6 Mbps download and 150 ms latency, LCP was 1.328 s in the spending-currency regression run, with 0.000 CLS. |
 | PWA eligibility | A fresh non-incognito Chromium profile on Cloud loopback had a controlling service worker, a secure context, and zero reported installability errors. Hosted HTTPS and interactive installation on target devices remain unverified. |
 | Static checks | Type checking, lint, vulnerability audit, license verification and Secretlint passed. |
 | GitHub Actions | Workflow definitions are included. Local equivalents ran. Trusted remote release validation remains pending. |

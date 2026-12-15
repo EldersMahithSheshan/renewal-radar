@@ -5,8 +5,8 @@
 ## Verified in Cloud
 
 - Production build and PWA offline reload, IndexedDB edits, CSV partial import, byte-identical JSON restore and seven calendar alarms imported with Khal.
-- 92 unit and integration tests, including 69 date cases, and 12 Chromium scenarios passed. Accessibility automation found zero Axe violations across eight states. Keyboard focus and the mobile accessibility tree were checked separately.
-- Gzipped JavaScript was 87,415 bytes. The 360 px throttled runs recorded 1.200 s and 1.456 s LCP, with 0.000 CLS in both. Chromium reported zero PWA installability errors on Cloud loopback in a fresh normal profile. Screenshots and responsive checks cover 360, 768 and 1280 px.
+- 92 unit and integration tests, including 69 date cases, and 13 Chromium scenarios passed. Accessibility automation found zero Axe violations across eight states. Keyboard focus and the mobile accessibility tree were checked separately.
+- Gzipped JavaScript was 87,785 bytes. The 360 px throttled runs recorded 1.328 s LCP and 0.000 CLS on the spending-currency build. Chromium reported zero PWA installability errors on Cloud loopback in a fresh normal profile. Screenshots and responsive checks cover 360, 768 and 1280 px.
 - Dependency audits and the project-file secret scan reported zero findings. The browser trace contained same-origin app-file requests only and no user data.
 
 ## Open release gates

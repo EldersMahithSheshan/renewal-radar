@@ -12,13 +12,17 @@ export function deadlineLabel(date: string, today: string) {
   return `In ${days} days`;
 }
 
-export function Dashboard({ items, today, onboarding, onDismiss, onAdd, onData, onView, onAlerts }: {
-  items: Subscription[]; today: string; onboarding: boolean; onDismiss: () => void;
+export function Dashboard({ items, today, currency, onCurrencyChange, onboarding, onDismiss, onAdd, onData, onView, onAlerts }: {
+  items: Subscription[]; today: string; currency: string; onCurrencyChange: (currency: string) => void; onboarding: boolean; onDismiss: () => void;
   onAdd: () => void; onData: () => void; onView: (item: Subscription) => void; onAlerts: () => void;
 }) {
-  const upcoming = upcomingCharges(items, today);
+  const currencyOptions = [...new Set(items.map(item => item.currency).filter(code => code !== 'LKR'))];
+  if (currency && currency !== 'LKR' && !currencyOptions.includes(currency)) currencyOptions.push(currency);
+  const spendingItems = currency ? items.filter(item => item.currency === currency) : items;
+  const upcoming = upcomingCharges(spendingItems, today);
   const alerts = alertsFor(items, today);
-  const totals = currencyTotals(items);
+  const totals = currencyTotals(spendingItems);
+  const emptyCost = currency ? `No active costs in ${currency}` : 'No active costs yet';
   const duplicates = duplicateCategories(items);
   const unused = items.filter(item => isUnused(item, today));
   return <>
@@ -31,15 +35,25 @@ export function Dashboard({ items, today, onboarding, onDismiss, onAdd, onData, 
       </div>
       <Radar className="welcome-radar" size={198} strokeWidth={0.85} aria-hidden="true" />
     </section>}
+    <div className="currency-view">
+      <label htmlFor="dashboard-currency">Spending currency</label>
+      <select id="dashboard-currency" value={currency} aria-describedby="dashboard-currency-help"
+        onChange={event => onCurrencyChange(event.target.value)}>
+        <option value="">All currencies</option>
+        <option value="LKR">LKR · Sri Lankan rupee</option>
+        {currencyOptions.sort().map(code => <option key={code} value={code}>{code}</option>)}
+      </select>
+      <p id="dashboard-currency-help">Filters costs and payments. Alerts show all currencies.</p>
+    </div>
     <section className="summary-grid" aria-label="Overview">
       <article className="panel summary">
         <div className="summary-label"><span className="metric-icon mint"><Wallet size={19} aria-hidden="true" /></span> Monthly cost</div>
-        {totals.length ? <dl className="totals">{totals.map(total => <div key={total.currency}><dt>{total.currency}</dt><dd>{formatAmount(total.monthly, total.currency)}</dd></div>)}</dl> : <p className="metric-empty">No active costs yet</p>}
+        {totals.length ? <dl className="totals">{totals.map(total => <div key={total.currency}><dt>{total.currency}</dt><dd>{formatAmount(total.monthly, total.currency)}</dd></div>)}</dl> : <p className="metric-empty">{emptyCost}</p>}
         {totals.length > 0 && <p>Estimated per month · active subscriptions</p>}
       </article>
       <article className="panel summary">
         <div className="summary-label"><span className="metric-icon blue"><CreditCard size={19} aria-hidden="true" /></span> Annualized cost</div>
-        {totals.length ? <dl className="totals">{totals.map(total => <div key={total.currency}><dt>{total.currency}</dt><dd>{formatAmount(total.annual, total.currency)}</dd></div>)}</dl> : <p className="metric-empty">No active costs yet</p>}
+        {totals.length ? <dl className="totals">{totals.map(total => <div key={total.currency}><dt>{total.currency}</dt><dd>{formatAmount(total.annual, total.currency)}</dd></div>)}</dl> : <p className="metric-empty">{emptyCost}</p>}
         {totals.length > 0 && <p>Estimated per year · active subscriptions</p>}
       </article>
       <article className="panel summary">
@@ -61,7 +75,7 @@ export function Dashboard({ items, today, onboarding, onDismiss, onAdd, onData, 
               <span className="payment-amount">{money(item.amountMinor, item.currency)}</span>
             </button>
           </li>)}
-        </ul> : <Empty icon={<CalendarDays size={22} />} title="No upcoming payments"><p>Scheduled charges will appear here.</p></Empty>}
+        </ul> : <Empty icon={<CalendarDays size={22} />} title={currency ? `No upcoming payments in ${currency}` : "No upcoming payments"}><p>Scheduled charges will appear here.</p></Empty>}
       </section>
       <section className="panel content-panel">
         <header className="panel-heading"><div><h2>Needs attention</h2><p>Trial endings and cancel-by deadlines</p></div><CircleAlert size={20} aria-hidden="true" /></header>

@@ -5,6 +5,7 @@ export const dbName = 'renewal-radar';
 
 export interface Settings {
   dismissedOnboarding: boolean;
+  dashboardCurrency?: string;
 }
 
 export const defaultSettings: Settings = { dismissedOnboarding: false };
@@ -92,9 +93,11 @@ export function deleteItem(db: IDBDatabase, id: string) {
   return complete(tx);
 }
 
-export function saveSettings(db: IDBDatabase, settings: Settings) {
+export function saveSettings(db: IDBDatabase, changes: Partial<Settings>) {
   const tx = db.transaction('settings', 'readwrite');
-  tx.objectStore('settings').put(settings, 'preferences');
+  const store = tx.objectStore('settings');
+  const current = store.get('preferences');
+  current.onsuccess = () => store.put({ ...defaultSettings, ...current.result, ...changes }, 'preferences');
   return complete(tx);
 }
 

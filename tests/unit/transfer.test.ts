@@ -50,6 +50,7 @@ test('strict JSON schema rejects wrong versions, mixed types, duplicate IDs and 
     { ...source, version: 2 }, { ...source, extra: true }, { ...source, items: [item, item] },
     { ...source, items: [{ ...item, amountMinor: '1200' }] }, { ...source, items: [{ ...item, extra: true }] },
     { ...source, items: [{ ...item, cancelUrl: 'javascript:alert(1)' }] }, { ...source, settings: { dismissedOnboarding: 0 } },
+    { ...source, settings: { ...defaultSettings, dashboardCurrency: 'ABC' } },
   ]) expect(() => parseBackup(JSON.stringify(bad))).toThrow();
 });
 
@@ -59,11 +60,13 @@ test('IndexedDB integration: write, edit, reopen, export, wipe, restore, and del
   const items = [subscription({ name: 'Edited', archived: true }), subscription({ currency: 'EUR' })];
   await saveItems(db, [{ ...items[0], name: 'Original', archived: false }, items[1]], true);
   await saveItems(db, [items[0]]);
-  const settings = { dismissedOnboarding: true };
-  await saveSettings(db, settings);
+  await saveSettings(db, { dismissedOnboarding: true });
+  expect(parseBackup(backupText(items, { dismissedOnboarding: true })).settings).toEqual({ dismissedOnboarding: true });
+  await saveSettings(db, { dashboardCurrency: 'LKR' });
   db.close();
   db = await openDatabase(name);
   const before = await readDatabase(db);
+  expect(before.settings).toEqual({ dismissedOnboarding: true, dashboardCurrency: 'LKR' });
   const backup = backupText(before.items, before.settings);
   await replaceDatabase(db, [], defaultSettings);
   expect(await readDatabase(db)).toEqual({ items: [], settings: defaultSettings });
